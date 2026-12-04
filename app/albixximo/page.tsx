@@ -4133,9 +4133,11 @@ useEffect(() => {
 
   const canRun = useMemo(() => files.length >= 2, [files])
   const effectiveGara = useMemo(() => {
+  if (unionFinalsMode) return "6"
+
   const detected = String(unionMeta.gara || "").trim()
   return String(manualGaraOverride || detected || "").trim()
-}, [manualGaraOverride, unionMeta.gara])
+}, [manualGaraOverride, unionMeta.gara, unionFinalsMode])
 
 const effectiveLega = useMemo(() => {
   const detected = String(unionMeta.lega || "").trim()
@@ -4459,12 +4461,12 @@ useEffect(() => {
 
   setExpectedLobbyDrivers(savedFinalDrivers)
   setExpectedLobbyDriversDraft(savedFinalDrivers.join("\n"))
-    setUnionMeta({
-      gara: "FINALE",
+        setUnionMeta({
+      gara: "6",
       lobby: "",
       lega: selectedLeague,
     })
-    setManualGaraOverride("FINALE")
+    setManualGaraOverride("6")
     setManualLegaOverride(selectedLeague)
     return
   }
@@ -14672,11 +14674,11 @@ const extractedQualiRows: QualiRow[] = Array.isArray(data.qualiRows)
 const nextUnionMeta =
   data.unionMeta && typeof data.unionMeta === "object"
     ? {
-        gara: data.unionMeta.gara || "",
+        gara: unionFinalsMode ? "6" : data.unionMeta.gara || "",
         lobby: data.unionMeta.lobby || "",
         lega: data.unionMeta.lega || "",
       }
-    : { gara: "", lobby: "", lega: "" }
+    : { gara: unionFinalsMode ? "6" : "", lobby: "", lega: "" }
 
 setUnionMeta(nextUnionMeta)
 
