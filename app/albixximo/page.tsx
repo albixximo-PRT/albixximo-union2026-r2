@@ -4145,6 +4145,8 @@ const effectiveLega = useMemo(() => {
 }, [manualLegaOverride, unionMeta.lega])
 
 const normalizedGaraForOutput = useMemo(() => {
+  if (unionFinalsMode) return "6"
+
   const raw = String(effectiveGara || "").trim()
 
   if (!raw) return "-"
@@ -4152,7 +4154,7 @@ const normalizedGaraForOutput = useMemo(() => {
   if (raw === "18") return "-"
 
   return raw
-}, [effectiveGara])
+}, [effectiveGara, unionFinalsMode])
 
   useEffect(() => {
   const style = document.createElement("style")
