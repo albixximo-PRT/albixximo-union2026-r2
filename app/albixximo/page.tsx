@@ -9926,11 +9926,59 @@ const unionFinalistCarsJson = JSON.stringify(
     }
 
     .hero-logo {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.union-special-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-right: 20px;
+}
+
+.union-special-buttons:empty {
+  display: none;
+}
+
+.union-special-buttons-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.union-special-buttons-row:empty {
+  display: none;
+}
+
+.hero-logo .union-special-btn {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 34px;
+  min-height: 0;
+  margin: 0;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 1000;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+  cursor: pointer;
+  border-radius: 10px;
+  transition: filter .25s ease;
+}
+
+.hero-logo .union-special-btn:hover {
+  filter: brightness(1.2);
+}
 
             /* UNION - Schede giornate provvisorie */
     .union-provisional-days {
@@ -12293,14 +12341,17 @@ animation: unionSplashTrackIn 0.25s ease 1s forwards;
 
         <div class="hero-logo">
 
+<div class="union-special-buttons">
+
+<div class="union-special-buttons-row">
+
 ${showFinalistsInExport && currentRace === 5 ? `
 <button
   type="button"
   id="unionFinalistsOpen"
-  class="union-provisional-btn"
+  class="union-special-btn"
   
-style="font-size:19px;font-weight:1000;letter-spacing:1.3px;padding:21px 38px;margin-right:38px;color:#fff8d6;background:linear-gradient(135deg,#493000 0%,#a36b00 35%,#e5b83d 55%,#805000 100%);border:2px solid #ffdb63;border-radius:16px;text-shadow:0 2px 8px #503000;box-shadow:0 0 15px rgba(255,208,55,.65),0 0 35px rgba(255,190,20,.38),inset 0 1px 0 rgba(255,255,255,.5);cursor:pointer;transition:all .25s ease;"
-
+style="color:#fff8d6;background:linear-gradient(135deg,#493000 0%,#a36b00 35%,#e5b83d 55%,#805000 100%);border:2px solid #ffdb63;text-shadow:0 2px 8px #503000;box-shadow:0 0 15px rgba(255,208,55,.65),0 0 35px rgba(255,190,20,.38),inset 0 1px 0 rgba(255,255,255,.5);"
 >
   PILOTI FINALISTI
 </button>
@@ -12310,15 +12361,30 @@ ${showFinalResultsInExport && currentRace === 5 ? `
 <button
   type="button"
   id="unionFinalResultsOpen"
-  class="union-provisional-btn"
-  style="font-size:19px;font-weight:1000;letter-spacing:1.3px;padding:21px 38px;margin-right:38px;color:#fff8d6;background:linear-gradient(135deg,#493000 0%,#a36b00 35%,#e5b83d 55%,#805000 100%);border:2px solid #ffdb63;border-radius:16px;text-shadow:0 2px 8px #503000;box-shadow:0 0 15px rgba(255,208,55,.65),0 0 35px rgba(255,190,20,.38),inset 0 1px 0 rgba(255,255,255,.5);cursor:pointer;transition:all .25s ease;"
+  class="union-special-btn"
+  style="color:#fff8d6;background:linear-gradient(135deg,#493000 0%,#a36b00 35%,#e5b83d 55%,#805000 100%);border:2px solid #ffdb63;text-shadow:0 2px 8px #503000;box-shadow:0 0 15px rgba(255,208,55,.65),0 0 35px rgba(255,190,20,.38),inset 0 1px 0 rgba(255,255,255,.5);"
 >
   RISULTATI FINALI ROUND 2
 </button>
 ` : ""}
 
+  </div>
+
+${showStatisticsInExport && currentRace === 5 ? `
+<button
+  type="button"
+  id="unionStatisticsOpen"
+  class="union-special-btn"
+  style="color:#e0f7ff;background:linear-gradient(135deg,#082f49 0%,#0369a1 35%,#38bdf8 55%,#075985 100%);border:2px solid #7dd3fc;text-shadow:0 2px 8px #082f49;box-shadow:0 0 15px rgba(56,189,248,.65),0 0 35px rgba(56,189,248,.38),inset 0 1px 0 rgba(255,255,255,.5);"
+>
+  STATISTICHE
+</button>
+` : ""}
+
+</div>
+
   ${showProvisionalInExport ? `
-    
+
 <div class="union-provisional-button-wrap">
   <button
     class="union-provisional-btn"
@@ -12570,6 +12636,304 @@ style="width:120px;height:135px;max-width:none;flex-shrink:0;filter:drop-shadow(
 
   <div class="race-png-tabs" id="unionFinalistsTabs"></div>
   <div id="unionFinalistsViewer"></div>
+</div>
+` : ""}
+
+${showStatisticsInExport && currentRace === 5 && unionDefinitiveStatistics ? `
+<div class="race-png-panel" id="unionStatisticsPanel" style="display:none;">
+
+  <button
+    type="button"
+    id="unionStatisticsBack"
+    class="tab-btn"
+    style="margin-bottom:20px;"
+  >
+    ← TORNA AL PORTALE
+  </button>
+
+  <div id="unionStatisticsViewer" style="max-width:1100px;margin:0 auto;">
+
+<style>
+  #unionStatisticsViewer .stats-section {
+    margin: 0 0 28px;
+    padding: 18px;
+    background: rgba(15,23,42,.85);
+    border: 1px solid rgba(56,189,248,.25);
+    border-radius: 14px;
+  }
+
+  #unionStatisticsViewer .stats-title {
+    margin: 0 0 14px;
+    color: #7dd3fc;
+    font-size: 19px;
+    font-weight: 900;
+    text-align: center;
+    letter-spacing: .8px;
+  }
+
+  #unionStatisticsViewer .stats-summary {
+    color: #cbd5e1;
+    text-align: center;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+
+  #unionStatisticsViewer .stats-table-wrap {
+    overflow-x: auto;
+  }
+
+  #unionStatisticsViewer table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  #unionStatisticsViewer th {
+    padding: 10px 6px;
+    color: #7dd3fc;
+    background: rgba(56,189,248,.08);
+    border-bottom: 1px solid rgba(56,189,248,.35);
+    white-space: nowrap;
+    text-align: center;
+  }
+
+  #unionStatisticsViewer td {
+    padding: 9px 6px;
+    color: #f1f5f9;
+    border-bottom: 1px solid rgba(255,255,255,.07);
+    text-align: center;
+  }
+
+  #unionStatisticsViewer tbody tr:nth-child(even) {
+    background: rgba(255,255,255,.025);
+  }
+
+  #unionStatisticsViewer td:last-child {
+    color: #7dd3fc;
+    font-weight: 900;
+  }
+
+  #unionStatisticsViewer .stats-note {
+    margin-top: 14px;
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  @media (max-width:600px) {
+    #unionStatisticsViewer .stats-section {
+      padding: 10px;
+    }
+
+    #unionStatisticsViewer table {
+      font-size: 11px;
+    }
+
+    #unionStatisticsViewer th,
+    #unionStatisticsViewer td {
+      padding: 8px 4px;
+    }
+
+    #unionStatisticsViewer .stats-title {
+      font-size: 15px;
+    }
+  }
+</style>
+
+${(() => {
+  const stats = unionDefinitiveStatistics
+  if (!stats) return ""
+
+  const safe = (value: unknown) =>
+    String(value ?? "—")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;")
+
+  const pct = (value: number) =>
+    value.toFixed(2) + "%"
+
+  const section = (
+    title: string,
+    summary: string,
+    headers: string[],
+    rows: (string | number)[][],
+    note: string
+  ) => `
+    <section class="stats-section">
+      <h3 class="stats-title">\${safe(title)}</h3>
+      <div class="stats-summary">\${safe(summary)}</div>
+      <div class="stats-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              \${headers.map(h =>
+                "<th>" + safe(h) + "</th>"
+              ).join("")}
+            </tr>
+          </thead>
+          <tbody>
+            \${rows.map(row =>
+              "<tr>" +
+              row.map(cell =>
+                "<td>" + safe(cell) + "</td>"
+              ).join("") +
+              "</tr>"
+            ).join("")}
+          </tbody>
+        </table>
+      </div>
+      <div class="stats-note">\${safe(note)}</div>
+    </section>
+  `
+
+  return [
+    section(
+      "🏆 MEDAGLIERE UNION R2 2026",
+      stats.podiums.lobbiesChecked + " Lobby · " +
+      stats.podiums.total + " Podi · " +
+      stats.initialDrivers.teams + " Team",
+      ["POS.", "TEAM", "🥇", "🥈", "🥉", "PODI TOTALI", "% PODI"],
+      stats.podiums.ranking.map((item, i) => [
+        i + 1,
+        item.team,
+        item.first,
+        item.second,
+        item.third,
+        item.podiums,
+        pct(item.percentage)
+      ]),
+      "% PODI: incidenza percentuale dei podi conquistati da ciascun Team sul totale del Round 2."
+    ),
+
+    section(
+      "⭐ POLE POSITION PER TEAM",
+      stats.poles.total + " Pole Position",
+      ["POS.", "TEAM", "POLE", "% POLE"],
+      stats.poles.ranking.map((item, i) => [
+        i + 1,
+        item.team,
+        item.poles,
+        pct(item.percentage)
+      ]),
+      "% POLE: incidenza percentuale delle Pole Position conquistate da ciascun Team sul totale del Round 2."
+    ),
+
+    section(
+      "⚡ GIRI VELOCI PER TEAM",
+      stats.fastestLaps.total + " Giri Veloci",
+      ["POS.", "TEAM", "GV", "% GV"],
+      stats.fastestLaps.ranking.map((item, i) => [
+        i + 1,
+        item.team,
+        item.fastestLaps,
+        pct(item.percentage)
+      ]),
+      "% GV: incidenza percentuale dei Giri Veloci conquistati da ciascun Team sul totale del Round 2."
+    ),
+
+    section(
+      "🚘 UTILIZZO VETTURE",
+      "Vetture utilizzate a Gara 1",
+      ["POS.", "VETTURA", "% UTILIZZO"],
+      stats.carUsage.ranking.map((item, i) => [
+        i + 1,
+        item.car,
+        pct(item.percentage)
+      ]),
+      "Statistiche riferite alle vetture utilizzate a Gara 1."
+    ),
+
+    section(
+      "⏱️ RECORD ASSOLUTI",
+      "Migliori tempi delle Gare 1–5",
+      ["CIRCUITO", "TIPO", "PILOTA", "TEAM", "LEGA", "LOBBY", "VETTURA", "TEMPO"],
+      stats.absoluteRecords.flatMap(item => [
+        [
+          item.circuit,
+          "PP",
+          item.bestQuali?.pilot ?? "—",
+          item.bestQuali?.team ?? "—",
+          item.bestQuali?.league ?? "—",
+          item.bestQuali?.lobby ?? "—",
+          item.bestQuali?.car ?? "—",
+          item.bestQuali?.time ?? "—"
+        ],
+        [
+          item.circuit,
+          "GV",
+          item.bestFastestLap?.pilot ?? "—",
+          item.bestFastestLap?.team ?? "—",
+          item.bestFastestLap?.league ?? "—",
+          item.bestFastestLap?.lobby ?? "—",
+          item.bestFastestLap?.car ?? "—",
+          item.bestFastestLap?.time ?? "—"
+        ]
+      ]),
+      "Migliore Pole Position e miglior Giro Veloce per ciascun circuito."
+    ),
+
+    section(
+      "📋 ASSENZE PER TEAM",
+      stats.absences.total + " Assenze · " +
+      stats.absences.totalJustified + " ASS-G · " +
+      stats.absences.totalUnjustified + " ASS-I",
+      ["POS.", "TEAM", "PILOTI", "ASS-G", "ASS-I", "ASSENZE", "% ASSENZE"],
+      stats.absences.ranking.map((item, i) => [
+        i + 1,
+        item.team,
+        item.initialPilots,
+        item.justified,
+        item.unjustified,
+        item.absences,
+        pct(item.percentage)
+      ]),
+      "ASS-G: assenze giustificate. ASS-I: assenze ingiustificate. % ASSENZE: rapporto percentuale tra le assenze totali e il numero di piloti inizialmente iscritti al Round2 Union 2026."
+    ),
+
+    section(
+      "⚖️ PENALITÀ PER TEAM",
+      stats.penalties.total + " Penalità",
+      ["POS.", "TEAM", "PILOTI", "PENALITÀ", "% PENALITÀ"],
+      stats.penalties.ranking.map((item, i) => [
+        i + 1,
+        item.team,
+        item.initialPilots,
+        item.penalties,
+        pct(item.percentage)
+      ]),
+      "% PENALITÀ: incidenza percentuale delle penalità registrate da ciascun Team sul totale del Round 2."
+    ),
+
+    section(
+      "📉 RITIRI PER TEAM",
+      stats.withdrawals.totalInitialPilots + " Iscritti iniziali · " +
+      stats.withdrawals.totalActivePilots + " Piloti attivi G5 · " +
+      stats.withdrawals.total + " Ritiri",
+      ["POS.", "TEAM", "PILOTI G1", "PILOTI G5", "RITIRI", "% RITIRI"],
+      stats.withdrawals.ranking.map((item, i) => [
+        i + 1,
+        item.team,
+        item.initialPilots,
+        item.activePilots,
+        item.withdrawals,
+        pct(item.percentage)
+      ]),
+      "RITIRI: differenza tra il numero di piloti inizialmente iscritti e quelli ancora attivi a Gara 5. % RITIRI: incidenza percentuale dei ritiri di ciascun Team sul totale dei ritiri del Round 2."
+    )
+  ].join("")
+})()}
+
+<div style="text-align:center;color:#94a3b8;font-size:12px;padding:12px;">
+  STATISTICHE DEFINITIVE UNION 2026 — ROUND 2<br>
+  Gare 1–5 · Finali escluse
+</div>
+
+</div>
+
 </div>
 ` : ""}
 
@@ -13330,6 +13694,32 @@ function showFinalResultsLeague(league) {
   });
 }
 
+
+const unionStatisticsOpen = document.getElementById("unionStatisticsOpen");
+const unionStatisticsPanel = document.getElementById("unionStatisticsPanel");
+const unionStatisticsBack = document.getElementById("unionStatisticsBack");
+
+if (
+  unionStatisticsOpen &&
+  unionStatisticsPanel &&
+  unionStatisticsBack
+) {
+  unionStatisticsOpen.addEventListener("click", function() {
+    unionStatisticsPanel.style.cssText =
+      "display:block;position:fixed;inset:0;z-index:99999;" +
+      "width:100%;height:100vh;height:100dvh;max-width:100vw;" +
+      "overflow-x:hidden;overflow-y:auto;box-sizing:border-box;" +
+      "margin:0;padding:24px;background:#080b12;";
+
+    document.body.style.overflow = "hidden";
+    unionStatisticsPanel.scrollTop = 0;
+  });
+
+  unionStatisticsBack.addEventListener("click", function() {
+    unionStatisticsPanel.style.display = "none";
+    document.body.style.overflow = "";
+  });
+}
 
 function renderRacePngTabs() {
   if (!racePngTabs) return;
@@ -19081,15 +19471,18 @@ const lastCreatedMovementText = useMemo(() => {
   >
     <input
       type="checkbox"
-      checked={unionShowStatistics}
-      onChange={(e) => setUnionShowStatistics(e.target.checked)}
-      style={{
-        width: 19,
-        height: 19,
-        accentColor: "#facc15",
-      }}
+      checked={unionShowStatistics && !!unionDefinitiveStatistics}
+disabled={!unionDefinitiveStatistics}
+onChange={(e) => setUnionShowStatistics(e.target.checked)}
+style={{
+  width: 19,
+  height: 19,
+  accentColor: "#38bdf8",
+}}
     />
-    Mostra Statistiche
+    {unionDefinitiveStatistics
+  ? "Mostra Statistiche"
+  : "Statistiche definitive non ancora archiviate"}
   </label>
 </div>
 
@@ -19566,8 +19959,8 @@ try {
   officialRace,
   unionShowFinalists,
   unionFinalistsSource,
-  unionShowFinalResults,
-  unionShowStatistics
+    unionShowFinalResults,
+  unionShowStatistics && !!unionDefinitiveStatistics
 )
 }}
           style={{
