@@ -15777,7 +15777,7 @@ function calculateUnionTeamAbsences(
 
   const unresolvedPilots: string[] = []
 
-  let totalJustified = 0
+let totalJustified = 0
   let totalUnjustified = 0
   let lobbiesChecked = 0
 
@@ -15786,8 +15786,19 @@ function calculateUnionTeamAbsences(
 
   const initialPilotsByTeam = calculateUnionInitialTeamDrivers()
 
-  for (const team of initialPilotsByTeam.keys()) {
-    absencesByTeam.set(team, {
+const rosterTeams = new Map<string, string>()
+
+for (const league of UNION_RANKS) {
+  for (const driver of UNION_DRIVERS_BY_RANK[league]) {
+    rosterTeams.set(
+      normalizeDriverLookupName(driver.gt7Id),
+      driver.teamCode
+    )
+  }
+}
+
+for (const team of initialPilotsByTeam.keys()) {
+  absencesByTeam.set(team, {
       justified: 0,
       unjustified: 0,
     })
@@ -15845,12 +15856,16 @@ function calculateUnionTeamAbsences(
             backup.driverAliasMap?.[league]?.[normalizedPilot]
 
           let team = (
-            manualEntry?.[1] ||
-            overrideEntry?.[1] ||
-            getUnionDriverTeamCode(pilot) ||
-            getUnionDriverTeamCode(alias || pilot) ||
-            ""
-          ).trim().toUpperCase()
+  manualEntry?.[1] ||
+  overrideEntry?.[1] ||
+  getUnionDriverTeamCode(pilot) ||
+  rosterTeams.get(normalizedPilot) ||
+  getUnionDriverTeamCode(alias || pilot) ||
+  rosterTeams.get(
+    normalizeDriverLookupName(alias || pilot)
+  ) ||
+  ""
+).trim().toUpperCase()
 
           if (team === "TML") {
             team = "TLM"
@@ -15883,18 +15898,21 @@ function calculateUnionTeamAbsences(
     .map(([team, counts]) => {
       const absences = counts.justified + counts.unjustified
 
-      const percentage =
-        totalAbsences > 0
-          ? (absences / totalAbsences) * 100
-          : 0
+     const initialPilots = initialPilotsByTeam.get(team) || 0
 
-      return {
-        team,
-        justified: counts.justified,
-        unjustified: counts.unjustified,
-        absences,
-        percentage,
-      }
+const percentage =
+  initialPilots > 0
+    ? (absences / (initialPilots * 5)) * 100
+    : 0
+
+return {
+  team,
+  initialPilots,
+  justified: counts.justified,
+  unjustified: counts.unjustified,
+  absences,
+  percentage,
+}
     })
     .sort(
       (a, b) =>
@@ -15917,7 +15935,8 @@ function calculateUnionTeamPenalties(
   manualTeamOverrides: Record<string, string> = {}
 ) {
   const penaltiesByTeam = new Map<string, number>()
-  const unresolvedPilots: string[] = []
+const unresolvedPilots: string[] = []
+
 
   let totalPenalties = 0
   let lobbiesChecked = 0
@@ -16031,9 +16050,9 @@ function calculateUnionTeamPenalties(
           }
 
           penaltiesByTeam.set(
-            team,
-            (penaltiesByTeam.get(team) || 0) + 1
-          )
+  team,
+  (penaltiesByTeam.get(team) || 0) + 1
+)
         }
       }
     }
@@ -16041,16 +16060,20 @@ function calculateUnionTeamPenalties(
 
   const ranking = Array.from(penaltiesByTeam.entries())
     .map(([team, penalties]) => {
-      const percentage =
-        totalPenalties > 0
-          ? (penalties / totalPenalties) * 100
-          : 0
 
-      return {
-        team,
-        penalties,
-        percentage,
-      }
+const initialPilots = initialPilotsByTeam.get(team) || 0
+
+const percentage =
+  initialPilots > 0
+    ? (penalties / (initialPilots * 5)) * 100
+    : 0
+
+return {
+  team,
+  initialPilots,
+  penalties,
+  percentage,
+}
     })
     .sort(
       (a, b) =>
@@ -20577,11 +20600,14 @@ borderRadius: 18,
               POS.
             </th>
             <th style={{ padding: 10, textAlign: "left" }}>
-              TEAM
-            </th>
-            <th style={{ padding: 10, textAlign: "center" }}>
-              ASS-G
-            </th>
+  TEAM
+</th>
+<th style={{ padding: 10, textAlign: "center" }}>
+  PILOTI
+</th>
+<th style={{ padding: 10, textAlign: "center" }}>
+  ASS-G
+</th>
             <th style={{ padding: 10, textAlign: "center" }}>
               ASS-I
             </th>
@@ -20607,8 +20633,16 @@ borderRadius: 18,
               </td>
 
               <td style={{ padding: 10, fontWeight: 800 }}>
-                {item.team}
-              </td>
+  {item.team}
+</td>
+
+<td style={{
+  padding: 10,
+  textAlign: "center",
+  fontWeight: 800,
+}}>
+  {item.initialPilots}
+</td>
 
               <td style={{
                 padding: 10,
@@ -20676,8 +20710,8 @@ borderRadius: 18,
       </div>
 
       <div>
-        % ASSENZE: incidenza percentuale delle assenze
-        registrate da ciascun Team sul totale del Round 2.
+        % ASSENZE: rapporto percentuale tra le assenze totali
+e il numero di piloti inizialmente iscritti al Round2 Union 2026.
       </div>
 
       <div>
@@ -20774,12 +20808,16 @@ borderRadius: 18,
             </th>
 
             <th style={{ padding: 10, textAlign: "left" }}>
-              TEAM
-            </th>
+  TEAM
+</th>
 
-            <th style={{ padding: 10, textAlign: "right" }}>
-              PENALITÀ TOTALI
-            </th>
+<th style={{ padding: 10, textAlign: "right" }}>
+  PILOTI
+</th>
+
+<th style={{ padding: 10, textAlign: "right" }}>
+  PENALITÀ TOTALI
+</th>
 
             <th style={{ padding: 10, textAlign: "right" }}>
               % PENALITÀ
@@ -20800,8 +20838,12 @@ borderRadius: 18,
               </td>
 
               <td style={{ padding: 10, fontWeight: 800 }}>
-                {item.team}
-              </td>
+  {item.team}
+</td>
+
+<td style={{ padding: 10, textAlign: "right" }}>
+  {item.initialPilots}
+</td>
 
               <td
                 style={{
