@@ -12270,7 +12270,7 @@ style="width:120px;height:135px;max-width:none;flex-shrink:0;filter:drop-shadow(
 ${showFinalResultsInExport && currentRace === 5 ? `
 <div class="race-png-panel" id="unionFinalResultsPanel" style="display:none;">
 
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:24px 28px;margin-bottom:24px;border:1px solid rgba(255,215,0,.32);border-radius:20px;background:linear-gradient(105deg,rgba(104,78,13,.35),rgba(15,20,37,.96) 55%,rgba(53,28,77,.45));box-shadow:0 0 30px rgba(255,215,0,.10);">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:nowrap;padding:24px 28px;margin-bottom:24px;border:1px solid rgba(255,215,0,.32);border-radius:20px;background:linear-gradient(105deg,rgba(104,78,13,.35),rgba(15,20,37,.96) 55%,rgba(53,28,77,.45));box-shadow:0 0 30px rgba(255,215,0,.10);">
 
     <div class="union-provisional-brand">
       <img
