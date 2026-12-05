@@ -3744,6 +3744,18 @@ const [unionStatisticsTeamOverrides, setUnionStatisticsTeamOverrides] =
     "SimoneVal8": "CBR",
     "margotone": "PRT",
     "A.D’Alba": "GTID",
+    "RCE_Patrick85": "RCE",
+    "Vanveremberg-87": "SMI",
+    "M. Genovese": "SRT",
+    "EVO_Piraz": "EVO",
+    "SMI_K67AVE": "SMI",
+    "RRT_muso_2692_gt": "RRT",
+    "F. Tommasini": "CBR",
+    "M. Mastantuono": "RSR",
+    "GTID _pienobonus": "GTID",
+    "SCGT-Salvatore": "SCGT",
+    "Ermau07": "RRT",
+    "domydero": "SCGT",
   })
 
   const [unionStatisticsEditingPilot, setUnionStatisticsEditingPilot] =
