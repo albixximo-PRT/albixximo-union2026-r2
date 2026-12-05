@@ -15548,8 +15548,21 @@ function calculateUnionTeamPodiums(
     { first: number; second: number; third: number }
   >()
 
-  const unresolvedPilots: string[] = []
+    const unresolvedPilots: string[] = []
   const missingPodiums: string[] = []
+  const unresolvedPodiumIdentities = new Set<string>()
+
+  const podiumDriversByTeam = new Map<string, Set<string>>()
+  const initialDriverTeam = new Map<string, string>()
+
+  for (const rank of UNION_RANKS) {
+    for (const driver of UNION_DRIVERS_BY_RANK[rank]) {
+      initialDriverTeam.set(
+        normalizeDriverLookupName(driver.gt7Id),
+        driver.teamCode.trim().toUpperCase()
+      )
+    }
+  }
 
   let totalPodiums = 0
   let lobbiesChecked = 0
@@ -15650,8 +15663,27 @@ function calculateUnionTeamPodiums(
           if (position === 2) counts.second++
           if (position === 3) counts.third++
 
-          podiumsByTeam.set(team, counts)
+                    podiumsByTeam.set(team, counts)
           totalPodiums++
+
+          const normalizedPilot =
+            normalizeDriverLookupName(pilot)
+
+          const alias =
+            backup.driverAliasMap?.[league]?.[normalizedPilot]
+
+          const canonicalPilot =
+            normalizeDriverLookupName(alias || pilot)
+
+          if (initialDriverTeam.get(canonicalPilot) === team) {
+            const distinctDrivers =
+              podiumDriversByTeam.get(team) || new Set<string>()
+
+            distinctDrivers.add(canonicalPilot)
+            podiumDriversByTeam.set(team, distinctDrivers)
+          } else {
+            unresolvedPodiumIdentities.add(`${team} · ${pilot}`)
+          }
         }
       }
     }
@@ -15666,23 +15698,28 @@ function calculateUnionTeamPodiums(
       const podiums =
         counts.first + counts.second + counts.third
 
+            const podiumDrivers =
+        podiumDriversByTeam.get(team)?.size || 0
+
       const percentage =
-        pilots > 0 ? (podiums / pilots) * 100 : 0
+        pilots > 0 ? (podiumDrivers / pilots) * 100 : 0
 
       return {
         team,
         first: counts.first,
         second: counts.second,
         third: counts.third,
-        podiums,
+                podiums,
         pilots,
+        podiumDrivers,
         percentage,
       }
     })
     .sort(
       (a, b) =>
-        b.percentage - a.percentage ||
-        b.podiums - a.podiums ||
+        b.first - a.first ||
+        b.second - a.second ||
+        b.third - a.third ||
         a.team.localeCompare(b.team)
     )
 
@@ -15692,6 +15729,7 @@ function calculateUnionTeamPodiums(
     lobbiesChecked,
     unresolvedPilots,
     missingPodiums,
+    unresolvedPodiumIdentities: Array.from(unresolvedPodiumIdentities),
   }
 }
 
@@ -18737,6 +18775,279 @@ borderRadius: 18,
     </p>
     
     
+{unionStatisticsPodiums && (
+  <div
+    style={{
+      marginTop: 24,
+      paddingTop: 20,
+      borderTop: "1px solid rgba(255,255,255,0.15)",
+    }}
+  >
+    <h3
+      style={{
+        color: "#facc15",
+        fontSize: 18,
+        fontWeight: 900,
+        marginBottom: 16,
+      }}
+    >
+            🏆 MEDAGLIERE UNION R2 2026
+    </h3>
+
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        gap: 16,
+        marginBottom: 18,
+        color: "#cbd5e1",
+        fontSize: 13,
+      }}
+    >
+      <span>
+        Lobby analizzate:{" "}
+        <strong>{unionStatisticsPodiums.lobbiesChecked}</strong>
+      </span>
+
+      <span>
+        Podi attribuiti:{" "}
+        <strong>{unionStatisticsPodiums.totalPodiums}</strong>
+      </span>
+
+      <span>
+        Team individuati:{" "}
+        <strong>{unionStatisticsPodiums.ranking.length}</strong>
+      </span>
+    </div>
+
+    <div style={{ width: "100%", overflowX: "auto" }}>
+      <table
+        style={{
+          width: "100%",
+          borderCollapse: "collapse",
+          fontSize: 13,
+          color: "#ffffff",
+        }}
+      >
+        <thead>
+          <tr style={{ color: "#38bdf8" }}>
+            <th style={{ padding: 10, textAlign: "left" }}>POS.</th>
+            <th style={{ padding: 10, textAlign: "left" }}>TEAM</th>
+            <th style={{ padding: 10, textAlign: "center" }}>🥇</th>
+            <th style={{ padding: 10, textAlign: "center" }}>🥈</th>
+            <th style={{ padding: 10, textAlign: "center" }}>🥉</th>
+            <th style={{ padding: 10, textAlign: "right" }}>
+              PODI TOTALI
+            </th>
+                        <th style={{ padding: 10, textAlign: "right" }}>
+              ISCRITTI
+            </th>
+            <th style={{ padding: 10, textAlign: "right" }}>
+              PILOTI A PODIO
+            </th>
+            <th style={{ padding: 10, textAlign: "right" }}>
+              % PILOTI A PODIO
+            </th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {unionStatisticsPodiums.ranking.map((item, index) => (
+            <tr
+              key={item.team}
+              style={{
+                borderTop: "1px solid rgba(255,255,255,0.10)",
+              }}
+            >
+              <td style={{ padding: 10 }}>{index + 1}°</td>
+
+              <td style={{ padding: 10, fontWeight: 800 }}>
+                {item.team}
+              </td>
+
+              <td style={{
+                padding: 10,
+                textAlign: "center",
+                color: "#facc15",
+                fontWeight: 900,
+              }}>
+                {item.first}
+              </td>
+
+              <td style={{
+                padding: 10,
+                textAlign: "center",
+                color: "#d1d5db",
+                fontWeight: 900,
+              }}>
+                {item.second}
+              </td>
+
+              <td style={{
+                padding: 10,
+                textAlign: "center",
+                color: "#cd7f32",
+                fontWeight: 900,
+              }}>
+                {item.third}
+              </td>
+
+              <td style={{
+                padding: 10,
+                textAlign: "right",
+                color: "#facc15",
+                fontWeight: 900,
+              }}>
+                {item.podiums}
+              </td>
+
+                            <td style={{
+                padding: 10,
+                textAlign: "right",
+                color: "#cbd5e1",
+                fontWeight: 700,
+              }}>
+                {item.pilots}
+              </td>
+
+              <td style={{
+                padding: 10,
+                textAlign: "right",
+                color: "#ffffff",
+                fontWeight: 800,
+              }}>
+                {item.podiumDrivers}
+              </td>
+
+              <td style={{
+                padding: 10,
+                textAlign: "right",
+                color: "#38bdf8",
+                fontWeight: 900,
+              }}>
+                {item.pilots > 0
+                  ? `${item.percentage.toFixed(2)}%`
+                  : "—"}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+        <div
+      style={{
+        marginTop: 16,
+        padding: "12px 14px",
+        borderRadius: 10,
+        background: "rgba(56,189,248,0.06)",
+        border: "1px solid rgba(56,189,248,0.20)",
+        color: "#94a3b8",
+        fontSize: 12,
+        lineHeight: 1.7,
+      }}
+    >
+      <strong style={{ color: "#38bdf8" }}>
+        CRITERI DEL MEDAGLIERE
+      </strong>
+
+      <div>
+        Ordinamento per numero di ori, argenti e bronzi.
+      </div>
+
+      <div>
+        ISCRITTI: numero di piloti iscritti inizialmente al Round 2.
+      </div>
+
+      <div>
+        PILOTI A PODIO: numero di iscritti distinti che hanno
+        conquistato almeno un podio.
+      </div>
+
+      <div>
+        % PILOTI A PODIO = Piloti a podio / Iscritti × 100.
+      </div>
+
+      <div>
+        Statistiche riferite alle Gare 1–5, Finali escluse.
+      </div>
+    </div>
+
+    {unionStatisticsPodiums.unresolvedPodiumIdentities.length > 0 && (
+      <div
+        style={{
+          marginTop: 16,
+          padding: 14,
+          borderRadius: 10,
+          background: "rgba(251,191,36,0.08)",
+          border: "1px solid rgba(251,191,36,0.35)",
+          color: "#fcd34d",
+          fontSize: 12,
+        }}
+      >
+        <strong>
+          ⚠️ IDENTITÀ PILOTI DA VERIFICARE (
+          {unionStatisticsPodiums.unresolvedPodiumIdentities.length})
+        </strong>
+
+        <div style={{ marginTop: 8, marginBottom: 8 }}>
+          Le medaglie sono conteggiate, ma questi piloti
+          non sono ancora inclusi nel calcolo percentuale.
+        </div>
+
+        {unionStatisticsPodiums.unresolvedPodiumIdentities.map(
+          (item, index) => (
+            <div key={index} style={{ padding: "3px 0" }}>
+              {item}
+            </div>
+          )
+        )}
+      </div>
+    )}
+
+    {unionStatisticsPodiums.missingPodiums.length > 0 && (
+      <div style={{
+        marginTop: 16,
+        padding: 14,
+        borderRadius: 10,
+        background: "rgba(251,191,36,0.08)",
+        border: "1px solid rgba(251,191,36,0.35)",
+        color: "#fcd34d",
+        fontSize: 12,
+      }}>
+        <strong>
+          ⚠️ PODI NON VALIDI O MANCANTI (
+          {unionStatisticsPodiums.missingPodiums.length})
+        </strong>
+
+        {unionStatisticsPodiums.missingPodiums.map((item, index) => (
+          <div key={index} style={{ padding: "3px 0" }}>
+            {item}
+          </div>
+        ))}
+      </div>
+    )}
+
+    {unionStatisticsPodiums.unresolvedPilots.length > 0 && (
+      <div style={{
+        marginTop: 16,
+        color: "#fca5a5",
+        fontSize: 12,
+      }}>
+        <strong>
+          ⚠️ Piloti a podio senza Team riconosciuto:
+        </strong>
+
+        {unionStatisticsPodiums.unresolvedPilots.map((item, index) => (
+          <div key={index} style={{ padding: "3px 0" }}>
+            {item}
+          </div>
+        ))}
+      </div>
+    )}
+  </div>
+)}
+
 {unionStatisticsWins && (
   <div style={{ marginTop: 18, marginBottom: 18 }}>
     <button
@@ -19050,184 +19361,7 @@ borderRadius: 18,
   </div>
 )}
 
-{unionStatisticsPodiums && (
-  <div
-    style={{
-      marginTop: 24,
-      paddingTop: 20,
-      borderTop: "1px solid rgba(255,255,255,0.15)",
-    }}
-  >
-    <h3
-      style={{
-        color: "#facc15",
-        fontSize: 18,
-        fontWeight: 900,
-        marginBottom: 16,
-      }}
-    >
-      🏆 PODI PER TEAM
-    </h3>
 
-    <div
-      style={{
-        display: "flex",
-        flexWrap: "wrap",
-        gap: 16,
-        marginBottom: 18,
-        color: "#cbd5e1",
-        fontSize: 13,
-      }}
-    >
-      <span>
-        Lobby analizzate:{" "}
-        <strong>{unionStatisticsPodiums.lobbiesChecked}</strong>
-      </span>
-
-      <span>
-        Podi attribuiti:{" "}
-        <strong>{unionStatisticsPodiums.totalPodiums}</strong>
-      </span>
-
-      <span>
-        Team individuati:{" "}
-        <strong>{unionStatisticsPodiums.ranking.length}</strong>
-      </span>
-    </div>
-
-    <div style={{ width: "100%", overflowX: "auto" }}>
-      <table
-        style={{
-          width: "100%",
-          borderCollapse: "collapse",
-          fontSize: 13,
-          color: "#ffffff",
-        }}
-      >
-        <thead>
-          <tr style={{ color: "#38bdf8" }}>
-            <th style={{ padding: 10, textAlign: "left" }}>POS.</th>
-            <th style={{ padding: 10, textAlign: "left" }}>TEAM</th>
-            <th style={{ padding: 10, textAlign: "center" }}>🥇</th>
-            <th style={{ padding: 10, textAlign: "center" }}>🥈</th>
-            <th style={{ padding: 10, textAlign: "center" }}>🥉</th>
-            <th style={{ padding: 10, textAlign: "right" }}>
-              PODI TOTALI
-            </th>
-            <th style={{ padding: 10, textAlign: "right" }}>
-              PODI / PILOTI (%)
-            </th>
-          </tr>
-        </thead>
-
-        <tbody>
-          {unionStatisticsPodiums.ranking.map((item, index) => (
-            <tr
-              key={item.team}
-              style={{
-                borderTop: "1px solid rgba(255,255,255,0.10)",
-              }}
-            >
-              <td style={{ padding: 10 }}>{index + 1}°</td>
-
-              <td style={{ padding: 10, fontWeight: 800 }}>
-                {item.team}
-              </td>
-
-              <td style={{
-                padding: 10,
-                textAlign: "center",
-                color: "#facc15",
-                fontWeight: 900,
-              }}>
-                {item.first}
-              </td>
-
-              <td style={{
-                padding: 10,
-                textAlign: "center",
-                color: "#d1d5db",
-                fontWeight: 900,
-              }}>
-                {item.second}
-              </td>
-
-              <td style={{
-                padding: 10,
-                textAlign: "center",
-                color: "#cd7f32",
-                fontWeight: 900,
-              }}>
-                {item.third}
-              </td>
-
-              <td style={{
-                padding: 10,
-                textAlign: "right",
-                color: "#facc15",
-                fontWeight: 900,
-              }}>
-                {item.podiums}
-              </td>
-
-              <td style={{
-                padding: 10,
-                textAlign: "right",
-                color: "#38bdf8",
-                fontWeight: 900,
-              }}>
-                {item.pilots > 0
-                  ? `${item.percentage.toFixed(2)}%`
-                  : "—"}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-
-    {unionStatisticsPodiums.missingPodiums.length > 0 && (
-      <div style={{
-        marginTop: 16,
-        padding: 14,
-        borderRadius: 10,
-        background: "rgba(251,191,36,0.08)",
-        border: "1px solid rgba(251,191,36,0.35)",
-        color: "#fcd34d",
-        fontSize: 12,
-      }}>
-        <strong>
-          ⚠️ PODI NON VALIDI O MANCANTI (
-          {unionStatisticsPodiums.missingPodiums.length})
-        </strong>
-
-        {unionStatisticsPodiums.missingPodiums.map((item, index) => (
-          <div key={index} style={{ padding: "3px 0" }}>
-            {item}
-          </div>
-        ))}
-      </div>
-    )}
-
-    {unionStatisticsPodiums.unresolvedPilots.length > 0 && (
-      <div style={{
-        marginTop: 16,
-        color: "#fca5a5",
-        fontSize: 12,
-      }}>
-        <strong>
-          ⚠️ Piloti a podio senza Team riconosciuto:
-        </strong>
-
-        {unionStatisticsPodiums.unresolvedPilots.map((item, index) => (
-          <div key={index} style={{ padding: "3px 0" }}>
-            {item}
-          </div>
-        ))}
-      </div>
-    )}
-  </div>
-)}
 
   </div>
 )}
