@@ -14631,7 +14631,7 @@ function showFinalResultsLeague(league) {
   // PNG della lega selezionata
   const img = document.createElement("img");
   img.alt = "Finale " + league.label;
-  img.src = "/Classifiche/Gare/Finali/" + league.file + ".png";
+  img.src = "/Gare/Finali/" + league.file + ".png";
   img.style.cssText =
     "display:block;width:100%;max-width:1400px;height:auto;" +
     "margin:0 auto 24px;border-radius:12px;";
