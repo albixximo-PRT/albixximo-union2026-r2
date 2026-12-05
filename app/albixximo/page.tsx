@@ -8128,8 +8128,18 @@ function getDefinitiveSavedLobbies(
 }
 
 const savedLeagueInCurrentRace = useMemo(() => {
+  if (unionFinalsMode) {
+    return !!championshipState.finals?.[selectedLeague]
+  }
+
   return !!currentRaceSnapshot[selectedLeague]?.[selectedLobby]
-}, [currentRaceSnapshot, selectedLeague, selectedLobby])
+}, [
+  unionFinalsMode,
+  championshipState.finals,
+  currentRaceSnapshot,
+  selectedLeague,
+  selectedLobby,
+])
 
 const savedLeagueStatus = useMemo(() => {
   return Object.fromEntries(
@@ -16903,6 +16913,25 @@ setManualDsqOverrides(snapshot.manualDsqOverrides || {})
 }
 
 function resetCurrentLeagueInRace() {
+  if (unionFinalsMode) {
+    setChampionshipState((prev) => {
+      const nextFinals = { ...(prev.finals || {}) }
+
+      delete nextFinals[selectedLeague]
+
+      return {
+        ...prev,
+        finals: nextFinals,
+      }
+    })
+
+    clearCurrentWorkbench(false)
+    setManualLegaOverride(selectedLeague)
+    setWorkbenchDriverLeagueMap(cloneDriverLeagueMap(driverLeagueMap))
+
+    return
+  }
+
   setChampionshipState((prev) => {
     const currentRaceData = prev.races[currentRace] || {}
     const nextRaceData = { ...currentRaceData }
@@ -16946,6 +16975,13 @@ function resetCurrentLeagueInRace() {
 }
 
 function resetAllLeaguesInCurrentRace() {
+  if (unionFinalsMode) {
+    window.alert(
+      "RESET GARA non disponibile in modalità Finali. Utilizzare RESET LOBBY per la singola finale."
+    )
+    return
+  }
+
   setChampionshipState((prev) => {
     const nextRaces = { ...prev.races }
     delete nextRaces[currentRace]
