@@ -85,6 +85,131 @@ const UNION_RANK_LABELS: Record<UnionRankKey, string> = {
 
 type ChampionshipLeagueKey = UnionRankKey
 
+type UnionSuperfinalsDriver = {
+  team: string
+  pilota: string
+}
+
+type UnionSuperfinalsRoster = Record<
+  ChampionshipLeagueKey,
+  UnionSuperfinalsDriver[]
+>
+
+const UNION_SUPERFINALS_INITIAL: UnionSuperfinalsRoster = {
+  STAR: [
+    { team: "GTID", pilota: "A.D’Alba" },
+    { team: "PRT", pilota: "PRT_Lee Boon" },
+    { team: "PRT", pilota: "S.Mancabelli" },
+    { team: "PRT", pilota: "FittipaldiBalex6" },
+    { team: "GTRC", pilota: "GTRC_Emilios98" },
+    { team: "GTRC", pilota: "GTRC-MIKY" },
+    { team: "EVO", pilota: "EVO_lama85" },
+    { team: "GTV", pilota: "InuyashaGodYokai" },
+    { team: "PBC", pilota: "M. Pennisi" },
+    { team: "PRT", pilota: "ValMar" },
+    { team: "RSR", pilota: "C.Zuccaro" },
+    { team: "PRT", pilota: "PRT_Perdinci" },
+    { team: "ARC", pilota: "ARC-VintageAR" },
+    { team: "DCT", pilota: "DCT-Ziototoooo" },
+  ],
+
+  ELITE: [
+    { team: "RCE", pilota: "RCE_DarkneSS" },
+    { team: "PRT", pilota: "Sulimanov" },
+    { team: "PRT", pilota: "FrRoGaMeR" },
+    { team: "GTRC", pilota: "GTRC- TROTOTEK" },
+    { team: "RSR", pilota: "C.Leclecca" },
+    { team: "BCSC", pilota: "ITA_SOLID_SNAKE" },
+        { team: "SMI", pilota: "SMI-Lellobello" },
+    { team: "RCE", pilota: "RCE_Seccoide87" },
+    { team: "GTID", pilota: "G.Altin" },
+    { team: "GTID", pilota: "GTIDsacco72" },
+    { team: "PRT", pilota: "H7-25 YT" },
+    { team: "MFC", pilota: "castoshi" },
+    { team: "CBR", pilota: "M. Busato" },
+    { team: "PRT", pilota: "VeGe" },
+  ],
+
+  "PRO GOLD": [
+    { team: "RCE", pilota: "RCE_Patrick85" },
+    { team: "RSR", pilota: "Mat-bull11" },
+    { team: "PRT", pilota: "G. Bozzo" },
+    { team: "PRT", pilota: "Ferro77" },
+    { team: "CBR", pilota: "CBR_Samu12" },
+    { team: "RMT", pilota: "RMT-Axel K" },
+    { team: "GTID", pilota: "GTID_Ale #77" },
+    { team: "RRT", pilota: "Pazzatu" },
+    { team: "RCE", pilota: "RCE_Leobustv" },
+    { team: "CBR", pilota: "CBR_Paolucci" },
+    { team: "PRT", pilota: "Zak" },
+    { team: "CBR", pilota: "CBR_Mava" },
+    { team: "PRT", pilota: "Focuss" },
+    { team: "RRT", pilota: "Cristian" },
+  ],
+
+  "PRO SILVER": [
+    { team: "SMI", pilota: "SMI_DENI_BURIDA" },
+    { team: "SMI", pilota: "SMI_Maximuccio73" },
+    { team: "SRT", pilota: "Dome98" },
+    { team: "SRT", pilota: "Lok" },
+    { team: "CBR", pilota: "M.Gatti" },
+    { team: "CBR", pilota: "CBR_BAFFOKILLER_" },
+    { team: "OES", pilota: "Alex" },
+    { team: "CBR", pilota: "Sintoh87" },
+    { team: "RCE", pilota: "RCE_fabryct90" },
+    { team: "SMI", pilota: "SMI_Gas89" },
+    { team: "OES", pilota: "Pinpinella95" },
+    { team: "GTRC", pilota: "GTRC-Checco" },
+    { team: "TLM", pilota: "TLM_Jet-morello" },
+    { team: "GTID", pilota: "GTID-Vinc3Clerc" },
+  ],
+
+  "PRO AMA": [
+    { team: "GTID", pilota: "Xelavr6" },
+    { team: "SMI", pilota: "SMI_Jackengi" },
+    { team: "RRT", pilota: "RRT_SNERZZZ" },
+    { team: "PRT", pilota: "Mastro" },
+    { team: "MMS", pilota: "MMS_DpGurney78" },
+    { team: "CBR", pilota: "CBR_Clesh555" },
+    { team: "CBR", pilota: "Simoneval8" },
+    { team: "RMT", pilota: "Fabrifox99" },
+    { team: "FMC", pilota: "Fmc_Fulminato199" },
+    { team: "SRT", pilota: "Zagaracing" },
+    { team: "SCGT", pilota: "SCGT Basilio" },
+    { team: "ARC", pilota: "ARC-TheHammer44" },
+    { team: "RMT", pilota: "Micius" },
+    { team: "RMT", pilota: "LID_Nelloz" },
+  ],
+
+  AMA: [
+    { team: "GTID", pilota: "Ice_Fire" },
+    { team: "PRT", pilota: "Simoppr" },
+    { team: "CBR", pilota: "CBR_FELIX" },
+    { team: "SRT", pilota: "Yanuzzo_44" },
+    { team: "FFM", pilota: "R.Napoletano" },
+    { team: "DCT", pilota: "DCT_R.Leta" },
+    { team: "ARC", pilota: "TRT-Bingo" },
+    { team: "SCGT", pilota: "S.Buccheri" },
+    { team: "GTV", pilota: "GTSCode" },
+    { team: "SCGT", pilota: "Gass95" },
+    { team: "PRT", pilota: "Step87" },
+    { team: "RRT", pilota: "RRT_muso_2692_gt" },
+    { team: "SCGT", pilota: "domydero" },
+    { team: "PRT", pilota: "Luca R72" },
+  ],
+}
+
+function sortUnionSuperfinalsDrivers(
+  drivers: UnionSuperfinalsDriver[]
+): UnionSuperfinalsDriver[] {
+  return [...drivers].sort((a, b) =>
+    a.pilota.localeCompare(b.pilota, "it", {
+      sensitivity: "base",
+      numeric: true,
+    })
+  )
+}
+
 type DgMeasureType = "NONE" | "P" | "S" | "P_S" | "INFONDATO"
 type DgSpecialMeasure =
   | "NEXT_RACE_DSQ"
@@ -3706,8 +3831,9 @@ const [unionProvisionalExportDialog, setUnionProvisionalExportDialog] =
 const [unionFinalistsSource, setUnionFinalistsSource] =
   useState<"provisional" | "definitive">("provisional")
   const [unionShowFinalists, setUnionShowFinalists] = useState(false)
-  const [unionShowFinalResults, setUnionShowFinalResults] = useState(false)
-  const [unionShowStatistics, setUnionShowStatistics] = useState(false)
+const [unionShowFinalResults, setUnionShowFinalResults] = useState(false)
+const [unionShowStatistics, setUnionShowStatistics] = useState(false)
+const [unionShowSuperfinals, setUnionShowSuperfinals] = useState(false)
   const [unionFinalistsManagerOpen, setUnionFinalistsManagerOpen] =
   useState(false)
   const [unionStatisticsManagerOpen, setUnionStatisticsManagerOpen] =
@@ -9633,7 +9759,8 @@ async function downloadChampionshipGeneralHtmlExport(
   showFinalistsInExport = false,
   finalistsSource: "provisional" | "definitive" = "provisional",
   showFinalResultsInExport = false,
-  showStatisticsInExport = false
+  showStatisticsInExport = false,
+  showSuperfinalsInExport = false
 ) {
   const latestSavedRace =
   officialRaceForExport !== null
@@ -9933,51 +10060,152 @@ const unionFinalistCarsJson = JSON.stringify(
 }
 
 .union-special-buttons {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin-right: 20px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  margin-right:30px;
 }
 
-.union-special-buttons:empty {
-  display: none;
+.union-special-buttons:not(:has(button)) {
+  display:none;
 }
 
 .union-special-buttons-row {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:16px;
 }
 
-.union-special-buttons-row:empty {
-  display: none;
+.union-special-buttons-row:not(:has(button)) {
+  display:none;
 }
 
 .hero-logo .union-special-btn {
-  position: static;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  height: 34px;
-  min-height: 0;
-  margin: 0;
-  padding: 0 16px;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 1000;
-  letter-spacing: 0.6px;
-  white-space: nowrap;
-  cursor: pointer;
-  border-radius: 10px;
-  transition: filter .25s ease;
+  position:static;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  width:320px;
+  height:54px;
+  min-height:0;
+  margin:0;
+  padding:0 12px;
+  font-family:inherit;
+  font-size:19px;
+  font-weight:1000;
+  letter-spacing:0.6px;
+  white-space:nowrap;
+  cursor:pointer;
+  border-radius:16px;
+  transition:filter .25s ease;
 }
 
 .hero-logo .union-special-btn:hover {
-  filter: brightness(1.2);
+  filter:brightness(1.2);
+}
+
+@media (max-width:1100px) {
+  .union-special-buttons {
+    gap:6px;
+    margin-right:10px;
+  }
+
+  .union-special-buttons-row {
+    gap:8px;
+  }
+
+  .hero-logo .union-special-btn {
+    width:210px;
+    height:38px;
+    font-size:12px;
+    border-radius:10px;
+  }
+}
+
+@media (orientation:landscape) and (pointer:coarse) {
+  .hero .hero-top {
+    flex-wrap:nowrap;
+    align-items:center;
+  }
+
+  .hero .hero-title-wrap {
+    flex:1;
+    min-width:0;
+  }
+
+  .hero .hero-title {
+    font-size:clamp(16px,2.4vw,28px);
+  }
+
+  .hero .hero-logo {
+    flex-shrink:0;
+  }
+
+  .hero-logo .union-special-btn {
+    width:clamp(120px,17vw,210px);
+    height:38px;
+    font-size:clamp(9px,1.15vw,12px);
+    white-space:normal;
+    text-align:center;
+  }
+
+  .hero .hero-logo img {
+    height:82px;
+  }
+}
+
+@media (orientation:portrait) and (pointer:coarse) {
+  .hero:has(.union-special-btn) {
+    position:relative;
+  }
+
+  .hero:has(.union-special-btn) .hero-top {
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:14px;
+  }
+
+  .hero:has(.union-special-btn) .hero-title-wrap {
+    padding-right:90px;
+  }
+
+  .hero:has(.union-special-btn) .hero-logo {
+    width:100%;
+  }
+
+  .hero:has(.union-special-btn) .hero-logo img {
+    position:absolute;
+    top:16px;
+    right:16px;
+    height:82px;
+    width:auto;
+  }
+
+  .union-special-buttons {
+    width:100%;
+    margin:0;
+    gap:8px;
+  }
+
+  .union-special-buttons-row {
+    width:100%;
+    gap:12px;
+  }
+
+  .hero-logo .union-special-btn {
+    width:calc((100% - 12px) / 2);
+    height:42px;
+    padding:0 8px;
+    font-size:14px;
+    border-radius:10px;
+    white-space:normal;
+    text-align:center;
+  }
 }
 
             /* UNION - Schede giornate provvisorie */
@@ -12364,7 +12592,18 @@ ${showFinalResultsInExport && currentRace === 5 ? `
   class="union-special-btn"
   style="color:#fff8d6;background:linear-gradient(135deg,#493000 0%,#a36b00 35%,#e5b83d 55%,#805000 100%);border:2px solid #ffdb63;text-shadow:0 2px 8px #503000;box-shadow:0 0 15px rgba(255,208,55,.65),0 0 35px rgba(255,190,20,.38),inset 0 1px 0 rgba(255,255,255,.5);"
 >
-  RISULTATI FINALI ROUND 2
+    RISULTATI FINALI ROUND 2
+</button>
+` : ""}
+
+${showSuperfinalsInExport && currentRace === 5 ? `
+<button
+  type="button"
+  id="unionSuperfinalsOpen"
+  class="union-special-btn"
+  style="color:#f3e8ff;background:linear-gradient(135deg,#3b0764 0%,#7e22ce 35%,#a855f7 55%,#581c87 100%);border:2px solid #c084fc;text-shadow:0 2px 8px #3b0764;box-shadow:0 0 15px rgba(192,132,252,.65),0 0 35px rgba(168,85,247,.38),inset 0 1px 0 rgba(255,255,255,.5);"
+>
+  SUPERFINALS
 </button>
 ` : ""}
 
@@ -12639,43 +12878,131 @@ style="width:120px;height:135px;max-width:none;flex-shrink:0;filter:drop-shadow(
 </div>
 ` : ""}
 
+${showSuperfinalsInExport && currentRace === 5 ? `
+
+<div class="race-png-panel" id="unionSuperfinalsPanel" style="display:none;">
+
+<div style="display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:24px 28px;margin-bottom:24px;border:1px solid rgba(192,132,252,.32);border-radius:20px;background:linear-gradient(105deg,rgba(88,28,135,.35),rgba(15,20,37,.96) 55%,rgba(53,28,77,.45));box-shadow:0 0 30px rgba(192,132,252,.10);">
+
+  <div class="union-provisional-brand">
+
+    <img
+      src="/union-logo.png"
+      alt="Logo UNION"
+      class="union-provisional-logo"
+      style="width:120px;height:135px;max-width:none;flex-shrink:0;filter:drop-shadow(0 0 9px rgba(192,132,252,.48)) drop-shadow(0 0 20px rgba(168,85,247,.22));"
+    />
+
+    <div class="union-provisional-heading">
+
+      <div class="union-provisional-kicker">
+        UNION 2026 • ROUND 2
+      </div>
+
+      <h2 style="margin:8px 0 12px;font-size:clamp(34px,3.5vw,48px);font-weight:1000;font-style:italic;letter-spacing:2px;line-height:1.2;background:linear-gradient(180deg,#ffffff 0%,#f3e8ff 24%,#c084fc 48%,#9333ea 75%,#e9d5ff 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 7px rgba(192,132,252,.85)) drop-shadow(0 0 22px rgba(168,85,247,.55));">
+        SUPERFINALS
+      </h2>
+
+      <div style="font-size:14px;font-weight:800;color:#d8b4fe;letter-spacing:.6px;">
+        ELENCO PILOTI PROVVISORIO
+      </div>
+
+    </div>
+  </div>
+
+  <img
+    src="/logoapex.png"
+    alt="Logo APEX"
+    class="union-provisional-apex"
+    style="filter:drop-shadow(0 0 9px rgba(192,132,252,.38)) drop-shadow(0 0 20px rgba(168,85,247,.18));"
+  />
+
+</div>
+
+<div class="race-png-tabs" id="unionSuperfinalsTabs"></div>
+<div id="unionSuperfinalsViewer"></div>
+
+</div>
+` : ""}
+
 ${showStatisticsInExport && currentRace === 5 && unionDefinitiveStatistics ? `
 <div class="race-png-panel" id="unionStatisticsPanel" style="display:none;">
 
   <button
     type="button"
     id="unionStatisticsBack"
-    class="tab-btn"
-    style="margin-bottom:20px;"
+    class="union-provisional-close"
+    style="display:block;width:max-content;max-width:100%;margin:0 0 28px auto;padding:13px 28px;background:#092b1c;color:#fff;border:1px solid #16834d;border-radius:12px;font-size:15px;font-weight:900;white-space:nowrap;cursor:pointer;"
   >
-    ← TORNA AL PORTALE
+    TORNA AL PORTALE
   </button>
 
-  <div id="unionStatisticsViewer" style="max-width:1100px;margin:0 auto;">
+  <div id="unionStatisticsHeader" style="display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:nowrap;padding:24px 28px;margin-bottom:24px;border:1px solid rgba(56,189,248,.32);border-radius:20px;background:linear-gradient(105deg,rgba(8,78,115,.35),rgba(15,20,37,.96) 55%,rgba(28,53,77,.45));box-shadow:0 0 30px rgba(56,189,248,.10);">
+
+    <div class="union-provisional-brand">
+      <img
+        src="/union-logo.png"
+        alt="Logo UNION"
+        class="union-provisional-logo"
+        style="width:120px;height:135px;max-width:none;flex-shrink:0;filter:drop-shadow(0 0 9px rgba(56,189,248,.48)) drop-shadow(0 0 20px rgba(56,189,248,.22));"
+      />
+
+      <div class="union-provisional-heading">
+        <div class="union-provisional-kicker">
+          UNION 2026 • ROUND 2
+        </div>
+
+        <h2 style="margin:8px 0 12px;font-size:clamp(34px,3.5vw,48px);font-weight:1000;font-style:italic;letter-spacing:2px;line-height:1.2;background:linear-gradient(180deg,#ffffff 0%,#e0f7ff 24%,#7dd3fc 48%,#0284c7 75%,#bae6fd 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 0 7px rgba(56,189,248,.85)) drop-shadow(0 0 22px rgba(56,189,248,.55));">
+          STATISTICHE ROUND 2
+        </h2>
+      </div>
+    </div>
+
+    <img
+      src="/logoapex.png"
+      alt="Logo APEX"
+      class="union-provisional-apex"
+      style="filter:drop-shadow(0 0 9px rgba(56,189,248,.38)) drop-shadow(0 0 20px rgba(56,189,248,.18));"
+    />
+  </div>
+
+  <div class="race-png-tabs" id="unionStatisticsTabs"></div>
+
+  <div id="unionStatisticsViewer" style="max-width:1400px;margin:0 auto;">
 
 <style>
-  #unionStatisticsViewer .stats-section {
+    #unionStatisticsViewer .stats-section {
     margin: 0 0 28px;
-    padding: 18px;
-    background: rgba(15,23,42,.85);
-    border: 1px solid rgba(56,189,248,.25);
-    border-radius: 14px;
+    padding: 0;
+    background: transparent;
+    border: none;
   }
 
   #unionStatisticsViewer .stats-title {
-    margin: 0 0 14px;
+    margin: 22px 0 14px;
     color: #7dd3fc;
-    font-size: 19px;
-    font-weight: 900;
+    font-size: 24px;
+    font-weight: 1000;
+    font-style: italic;
     text-align: center;
-    letter-spacing: .8px;
+    letter-spacing: 1px;
+    text-shadow: 0 0 15px rgba(56,189,248,.35);
   }
 
   #unionStatisticsViewer .stats-summary {
-    color: #cbd5e1;
+    width: max-content;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: 0 auto 22px;
+    padding: 8px 18px;
+    border: 1px solid rgba(56,189,248,.4);
+    border-radius: 999px;
+    background: rgba(56,189,248,.07);
+    color: #bae6fd;
     text-align: center;
     font-size: 13px;
-    margin-bottom: 16px;
+    font-weight: 900;
+    letter-spacing: .7px;
   }
 
   #unionStatisticsViewer .stats-table-wrap {
@@ -12685,58 +13012,94 @@ ${showStatisticsInExport && currentRace === 5 && unionDefinitiveStatistics ? `
   #unionStatisticsViewer table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13px;
+    color: white;
+    font-size: 15px;
     font-variant-numeric: tabular-nums;
   }
 
   #unionStatisticsViewer th {
-    padding: 10px 6px;
-    color: #7dd3fc;
-    background: rgba(56,189,248,.08);
-    border-bottom: 1px solid rgba(56,189,248,.35);
+    padding: 14px 7px;
+    color: #ffe4a0;
+    background: transparent;
+    border-bottom: 2px solid #d4af37;
     white-space: nowrap;
     text-align: center;
+    font-size: 13px;
+    font-weight: 900;
+    letter-spacing: .7px;
   }
 
   #unionStatisticsViewer td {
-    padding: 9px 6px;
-    color: #f1f5f9;
-    border-bottom: 1px solid rgba(255,255,255,.07);
+    padding: 13px 7px;
+    color: #ffffff;
+    border-bottom: 1px solid rgba(255,215,0,.20);
     text-align: center;
+    vertical-align: middle;
+    font-weight: 800;
+  }
+
+  #unionStatisticsViewer tbody tr:nth-child(odd) {
+    background: rgba(255,255,255,.035);
   }
 
   #unionStatisticsViewer tbody tr:nth-child(even) {
-    background: rgba(255,255,255,.025);
+    background: rgba(255,255,255,.012);
+  }
+
+  #unionStatisticsViewer .stats-team {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 48px;
+    max-width: 100%;
+    padding: 6px 10px;
+    border-radius: 8px;
+    box-sizing: border-box;
+    background: linear-gradient(135deg,#101d35,#172947);
+    border: 1px solid rgba(255,215,0,.45);
+    box-shadow: 0 0 10px rgba(255,215,0,.10);
+    color: #ffe7a0;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: .5px;
+    white-space: nowrap;
   }
 
   #unionStatisticsViewer td:last-child {
     color: #7dd3fc;
-    font-weight: 900;
+    font-weight: 1000;
+    text-shadow: 0 0 8px rgba(56,189,248,.25);
   }
 
   #unionStatisticsViewer .stats-note {
-    margin-top: 14px;
-    color: #94a3b8;
+    margin-top: 20px;
+    padding: 14px;
+    border: 1px solid rgba(255,215,0,.20);
+    border-radius: 10px;
+    background: rgba(255,215,0,.025);
+    color: #cbd5e1;
     font-size: 12px;
     line-height: 1.6;
   }
 
   @media (max-width:600px) {
-    #unionStatisticsViewer .stats-section {
-      padding: 10px;
-    }
-
     #unionStatisticsViewer table {
-      font-size: 11px;
+      font-size: 12px;
     }
 
     #unionStatisticsViewer th,
     #unionStatisticsViewer td {
-      padding: 8px 4px;
+      padding: 9px 4px;
     }
 
     #unionStatisticsViewer .stats-title {
-      font-size: 15px;
+      font-size: 18px;
+    }
+
+    #unionStatisticsViewer .stats-team {
+      min-width: 36px;
+      padding: 5px 6px;
+      font-size: 10px;
     }
   }
 </style>
@@ -12756,7 +13119,7 @@ ${(() => {
   const pct = (value: number) =>
     value.toFixed(2) + "%"
 
-  const section = (
+    const section = (
     title: string,
     summary: string,
     headers: string[],
@@ -12764,29 +13127,264 @@ ${(() => {
     note: string
   ) => `
     <section class="stats-section">
-      <h3 class="stats-title">\${safe(title)}</h3>
-      <div class="stats-summary">\${safe(summary)}</div>
+      <h3 class="stats-title">${safe(title.replace(/^[^A-ZÀ-Ü]+/, ""))}</h3>
+      <div class="stats-summary">${safe(summary)}</div>
       <div class="stats-table-wrap">
         <table>
           <thead>
             <tr>
-              \${headers.map(h =>
-                "<th>" + safe(h) + "</th>"
-              ).join("")}
+              ${headers.map(h => {
+  if (h === "POLE POSITION" || h === "GIRI VELOCI") {
+    const isPole = h === "POLE POSITION"
+    const rgb = isPole ? "255,215,0" : "160,90,255"
+
+    return '<th><span style="' +
+      'display:inline-flex;' +
+      'align-items:center;' +
+      'justify-content:center;' +
+      'padding:6px 12px;' +
+      'border-radius:14px;' +
+      'background:rgba(' + rgb + ',0.92);' +
+      'border:1px solid rgba(' + rgb + ',0.55);' +
+      'box-shadow:0 0 22px rgba(' + rgb + ',' +
+      (isPole ? '0.20' : '0.18') + ');' +
+      'color:rgba(0,0,0,0.92);' +
+      'font-size:12px;' +
+      'font-weight:900;' +
+      'letter-spacing:0.6px;' +
+      'white-space:nowrap;' +
+      '">' + safe(h) + '</span></th>'
+  }
+
+  return ["🥇", "🥈", "🥉"].includes(h)
+    ? '<th style="font-size:26px;line-height:1">' + safe(h) + '</th>'
+    : "<th>" + safe(h) + "</th>"
+}).join("")}
             </tr>
           </thead>
           <tbody>
-            \${rows.map(row =>
+            ${rows.map(row =>
               "<tr>" +
-              row.map(cell =>
-                "<td>" + safe(cell) + "</td>"
-              ).join("") +
+              row.map((cell, index) => {
+  const header = headers[index]
+
+  if (header === "RITIRI" && Number(cell) > 0) {
+  return '<td style="' +
+    'color:#FF4141;' +
+    'font-weight:900;' +
+    'text-shadow:0 0 8px rgba(255,65,65,0.40);' +
+    '">' + safe(cell) + '</td>'
+}
+
+  if (header === "% RITIRI") {
+  const initialPilots = Number(row[headers.indexOf("PILOTI G1")]) || 0
+  const activePilots = Number(row[headers.indexOf("PILOTI G5")]) || 0
+
+  const icons = Array.from({ length: initialPilots }, (_, i) => {
+    const color = i < activePilots ? "#38BDF8" : "#FF4141"
+
+    return `
+      <svg
+        viewBox="0 0 12 22"
+        style="width:11px;height:auto;min-width:0;flex-shrink:1;filter:drop-shadow(0 0 3px ${color}66);"
+        fill="${color}"
+      >
+        <circle cx="6" cy="3.5" r="3"/>
+        <path d="M3 8 Q6 6 9 8 L12 14 L9 15 L8 12 L8 21 L4 21 L4 12 L3 15 L0 14 Z"/>
+      </svg>
+    `
+  }).join("")
+
+  return `
+    <td>
+      <div style="margin-bottom:9px;">
+        ${safe(cell)}
+      </div>
+      <div style="
+        display:flex;
+        flex-wrap:nowrap;
+justify-content:center;
+align-items:center;
+gap:1px;
+width:100%;
+margin:0 auto;
+      ">
+        ${icons}
+      </div>
+    </td>
+  `
+}
+
+  if (header === "% PENALITÀ") {
+  const parsePercentage = (value: string | number) =>
+    Number(String(value).replace("%", "").replace(",", ".")) || 0
+
+  const percentage = parsePercentage(cell)
+
+  const maxPercentage = Math.max(
+    0,
+    ...rows.map(r => parsePercentage(r[index]))
+  )
+
+  const ratio = maxPercentage > 0
+    ? Math.max(0, Math.min(1, percentage / maxPercentage))
+    : 0
+
+  const getHue = (p: number) => {
+    if (p <= 3) return 120
+    if (p <= 7) return 120 - ((p - 3) / 4) * 60
+    if (p <= 10) return 60 - ((p - 7) / 3) * 30
+    if (p <= 13) return 30 - ((p - 10) / 3) * 30
+    return 0
+  }
+
+  const hue = getHue(percentage)
+  const color = `hsl(${hue},95%,55%)`
+  const circumference = 2 * Math.PI * 39
+
+  return `
+    <td>
+      <svg
+        viewBox="0 0 100 100"
+        style="display:block;width:82px;height:82px;margin:0 auto;overflow:visible;"
+      >
+        <circle
+          cx="50" cy="50" r="39"
+          fill="${color}"
+          opacity="0.04"
+        />
+
+        <circle
+          cx="50" cy="50" r="39"
+          fill="none"
+          stroke="rgba(255,255,255,0.09)"
+          stroke-width="5"
+        />
+
+        ${ratio > 0 ? `
+          <circle
+            cx="50" cy="50" r="39"
+            fill="none"
+            stroke="${color}"
+            stroke-width="5"
+            stroke-linecap="round"
+            stroke-dasharray="${circumference * ratio} ${circumference}"
+            transform="rotate(-90 50 50)"
+            style="filter:drop-shadow(0 0 5px ${color});"
+          />
+        ` : ""}
+
+        <text
+          x="50"
+          y="50"
+          text-anchor="middle"
+          dominant-baseline="central"
+          fill="${color}"
+          font-size="17"
+          font-weight="900"
+        >${safe(cell)}</text>
+      </svg>
+    </td>
+  `
+}
+
+if (header === "% ASSENZE") {
+  const parsePercentage = (value: string | number) =>
+    Number(String(value).replace("%", "").replace(",", ".")) || 0
+
+  const percentage = parsePercentage(cell)
+
+  const maxPercentage = Math.max(
+    0,
+    ...rows.map(r => parsePercentage(r[index]))
+  )
+
+  const barWidth = maxPercentage > 0
+    ? Math.max(0, Math.min(100, (percentage / maxPercentage) * 100))
+    : 0
+
+  const getHue = (p: number) => {
+    if (p <= 3) return 120
+    if (p <= 7) return 120 - ((p - 3) / 4) * 60
+    if (p <= 10) return 60 - ((p - 7) / 3) * 30
+    if (p <= 13) return 30 - ((p - 10) / 3) * 30
+    return 0
+  }
+
+  const hueStart = getHue(Math.max(0, percentage - 2))
+  const hueEnd = getHue(percentage)
+
+  return '<td>' +
+    '<div style="width:100%;max-width:180px;margin:0 auto;">' +
+      '<div style="margin-bottom:7px;">' +
+        safe(cell) +
+      '</div>' +
+      '<div style="' +
+        'height:9px;' +
+        'background:rgba(255,255,255,0.07);' +
+        'border:1px solid rgba(255,255,255,0.12);' +
+        'border-radius:5px;' +
+        'overflow:hidden;' +
+      '">' +
+        '<div style="' +
+          'height:100%;' +
+          'width:' + barWidth + '%;' +
+          'background:linear-gradient(90deg,' +
+            'hsl(' + hueStart + ',85%,38%),' +
+            'hsl(' + hueEnd + ',95%,55%));' +
+          'border-radius:5px;' +
+          'box-shadow:0 0 10px hsla(' +
+            hueEnd + ',90%,50%,0.45);' +
+        '"></div>' +
+      '</div>' +
+    '</div>' +
+  '</td>'
+}
+
+  const medalColors: Record<string, string> = {
+  "🥇": "#FFD700",
+  "🥈": "#B8D0E0",
+  "🥉": "#CD7F32",
+  "POLE POSITION": "#FFD700",
+  "GIRI VELOCI": "#B67CFF"
+}
+
+  const medalColor = medalColors[header]
+
+  if (
+    medalColor &&
+    Number(cell) > 0 &&
+    Number(cell) === Math.max(
+      ...rows.map(r => Number(r[index]))
+    )
+  ) {
+    return '<td><span style="' +
+  'display:inline-flex;' +
+  'align-items:center;' +
+  'justify-content:center;' +
+  'min-width:32px;' +
+  'padding:3px 8px;' +
+  'border-radius:8px;' +
+  'color:' + medalColor + ';' +
+  'border:1px solid ' + medalColor + '55;' +
+  'background:' + medalColor + '0D;' +
+  'box-shadow:0 0 8px ' + medalColor + '15;' +
+  'font-size:110%;' +
+  'font-weight:900;' +
+  'text-shadow:0 0 8px ' + medalColor + ';' +
+  '">' + safe(cell) + '</span></td>'
+  }
+
+  return header === "TEAM"
+    ? '<td><span class="stats-team">' + safe(cell) + '</span></td>'
+    : "<td>" + safe(cell) + "</td>"
+}).join("") +
               "</tr>"
             ).join("")}
           </tbody>
         </table>
       </div>
-      <div class="stats-note">\${safe(note)}</div>
+      <div class="stats-note">${safe(note)}</div>
     </section>
   `
 
@@ -12812,7 +13410,7 @@ ${(() => {
     section(
       "⭐ POLE POSITION PER TEAM",
       stats.poles.total + " Pole Position",
-      ["POS.", "TEAM", "POLE", "% POLE"],
+      ["POS.", "TEAM", "POLE POSITION", "% POLE"],
       stats.poles.ranking.map((item, i) => [
         i + 1,
         item.team,
@@ -12825,7 +13423,7 @@ ${(() => {
     section(
       "⚡ GIRI VELOCI PER TEAM",
       stats.fastestLaps.total + " Giri Veloci",
-      ["POS.", "TEAM", "GV", "% GV"],
+      ["POS.", "TEAM", "GIRI VELOCI", "% GV"],
       stats.fastestLaps.ranking.map((item, i) => [
         i + 1,
         item.team,
@@ -12835,46 +13433,187 @@ ${(() => {
       "% GV: incidenza percentuale dei Giri Veloci conquistati da ciascun Team sul totale del Round 2."
     ),
 
-    section(
-      "🚘 UTILIZZO VETTURE",
-      "Vetture utilizzate a Gara 1",
-      ["POS.", "VETTURA", "% UTILIZZO"],
-      stats.carUsage.ranking.map((item, i) => [
-        i + 1,
-        item.car,
-        pct(item.percentage)
-      ]),
-      "Statistiche riferite alle vetture utilizzate a Gara 1."
-    ),
+        `
+    <section class="stats-section">
+      <h3 class="stats-title">UTILIZZO VETTURE</h3>
 
-    section(
-      "⏱️ RECORD ASSOLUTI",
-      "Migliori tempi delle Gare 1–5",
-      ["CIRCUITO", "TIPO", "PILOTA", "TEAM", "LEGA", "LOBBY", "VETTURA", "TEMPO"],
-      stats.absoluteRecords.flatMap(item => [
-        [
-          item.circuit,
-          "PP",
-          item.bestQuali?.pilot ?? "—",
-          item.bestQuali?.team ?? "—",
-          item.bestQuali?.league ?? "—",
-          item.bestQuali?.lobby ?? "—",
-          item.bestQuali?.car ?? "—",
-          item.bestQuali?.time ?? "—"
-        ],
-        [
-          item.circuit,
-          "GV",
-          item.bestFastestLap?.pilot ?? "—",
-          item.bestFastestLap?.team ?? "—",
-          item.bestFastestLap?.league ?? "—",
-          item.bestFastestLap?.lobby ?? "—",
-          item.bestFastestLap?.car ?? "—",
-          item.bestFastestLap?.time ?? "—"
-        ]
-      ]),
-      "Migliore Pole Position e miglior Giro Veloce per ciascun circuito."
-    ),
+      <div class="stats-summary">
+        UNION 2026 • ROUND 2
+      </div>
+
+      <div style="
+        width:100%;
+        max-width:1100px;
+        margin:35px auto;
+        padding:0 12px;
+        box-sizing:border-box;
+      ">
+        ${stats.carUsage.ranking.map(item => `
+          <div style="margin-bottom:30px;">
+
+            <div style="
+              display:flex;
+              align-items:center;
+              justify-content:space-between;
+              gap:12px;
+              margin-bottom:12px;
+              font-size:clamp(14px,2vw,20px);
+              font-weight:900;
+              color:#ffffff;
+            ">
+              <span>${safe(item.car)}</span>
+
+              <span style="
+                color:#7dd3fc;
+                font-weight:1000;
+                white-space:nowrap;
+                text-shadow:0 0 10px rgba(56,189,248,.35);
+              ">
+                ${pct(item.percentage)}
+              </span>
+            </div>
+
+            <div style="
+              height:20px;
+              width:100%;
+              border-radius:6px;
+              background:rgba(255,255,255,.07);
+              border:1px solid rgba(56,189,248,.18);
+              overflow:hidden;
+              box-sizing:border-box;
+            ">
+              <div style="
+                height:100%;
+                width:${Math.max(0, Math.min(100, item.percentage))}%;
+                border-radius:5px;
+                background:linear-gradient(90deg,#0369a1,#38bdf8);
+                box-shadow:0 0 12px rgba(56,189,248,.45);
+              "></div>
+            </div>
+
+          </div>
+        `).join("")}
+      </div>
+
+      <div class="stats-note">
+        % UTILIZZO: incidenza percentuale di ciascuna
+        vettura sul totale delle vetture utilizzate
+        da Gara 1 a Gara 5del Round 2.
+      </div>
+    </section>
+    `,
+
+    `
+<section class="stats-section">
+  <h3 class="stats-title">RECORD ASSOLUTI</h3>
+
+  <div class="stats-summary">
+    Migliori tempi delle Gare 1–5
+  </div>
+
+  ${stats.absoluteRecords.map((item, index) => `
+    <div style="margin:28px 0;">
+
+      <div style="
+        text-align:center;
+        color:#ffe4a0;
+        font-size:20px;
+        font-weight:900;
+        font-style:italic;
+        letter-spacing:1px;
+        margin-bottom:16px;
+        text-shadow:0 0 12px rgba(255,215,0,0.30);
+      ">
+        GARA ${item.raceNumber} — ${safe(item.circuit.toUpperCase())}
+      </div>
+
+      <div class="stats-table-wrap">
+        <table style="table-layout:fixed;">
+          <thead>
+            <tr>
+              <th style="width:8%;">TIPO</th>
+              <th style="width:23%;">PILOTA</th>
+              <th style="width:10%;">TEAM</th>
+              <th style="width:10%;">LEGA</th>
+              <th style="width:9%;">LOBBY</th>
+              <th style="width:26%;">VETTURA</th>
+              <th style="width:14%;">TEMPO</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            ${[
+              { type: "PP", record: item.bestQuali },
+              { type: "GV", record: item.bestFastestLap }
+            ].map(entry => {
+              const rgb = entry.type === "PP"
+                ? "255,215,0"
+                : "160,90,255"
+
+              return `
+                <tr>
+                  <td>
+                    <span style="
+                      display:inline-flex;
+                      align-items:center;
+                      justify-content:center;
+                      min-width:32px;
+                      padding:6px 12px;
+                      border-radius:14px;
+                      background:rgba(${rgb},0.92);
+                      border:1px solid rgba(${rgb},0.55);
+                      box-shadow:0 0 22px rgba(${rgb},${entry.type === "PP" ? "0.20" : "0.18"});
+                      color:rgba(0,0,0,0.92);
+                      font-size:12px;
+                      font-weight:900;
+                      letter-spacing:0.6px;
+                    ">
+                      ${entry.type}
+                    </span>
+                  </td>
+
+                  <td>${safe(entry.record?.pilot ?? "—")}</td>
+
+                  <td>
+                    <span class="stats-team">
+                      ${safe(entry.record?.team ?? "—")}
+                    </span>
+                  </td>
+
+                  <td>${safe(entry.record?.league ?? "—")}</td>
+                  <td>${safe(entry.record?.lobby ?? "—")}</td>
+                  <td>${safe(entry.record?.car ?? "—")}</td>
+                  <td>${safe(entry.record?.time ?? "—")}</td>
+                </tr>
+              `
+            }).join("")}
+          </tbody>
+        </table>
+      </div>
+
+      ${index < stats.absoluteRecords.length - 1 ? `
+        <div style="
+          height:2px;
+          margin:28px 0;
+          background:linear-gradient(
+            90deg,
+            transparent,
+            #FFD700 15%,
+            #FFD700 85%,
+            transparent
+          );
+          box-shadow:0 0 12px rgba(255,215,0,0.65);
+        "></div>
+      ` : ""}
+
+    </div>
+  `).join("")}
+
+  <div class="stats-note">
+    Migliore Pole Position e miglior Giro Veloce per ciascun circuito.
+  </div>
+</section>
+`,
 
     section(
       "📋 ASSENZE PER TEAM",
@@ -12922,7 +13661,7 @@ ${(() => {
         item.withdrawals,
         pct(item.percentage)
       ]),
-      "RITIRI: differenza tra il numero di piloti inizialmente iscritti e quelli ancora attivi a Gara 5. % RITIRI: incidenza percentuale dei ritiri di ciascun Team sul totale dei ritiri del Round 2."
+      "RITIRI: differenza tra il numero di piloti inizialmente iscritti e quelli ancora attivi a Gara 5. % RITIRI: incidenza percentuale dei ritiri di ciascun Team sul numero dei propri piloti inizialmente iscritti al Round 2."
     )
   ].join("")
 })()}
@@ -13108,6 +13847,215 @@ const raceDgPanel = document.getElementById("raceDgPanel");
 
 
 let selectedRacePng = "${latestSavedRace}";
+
+// UNION SUPERFINALS - Elenchi piloti in ordine alfabetico
+const unionSuperfinals = ${JSON.stringify(
+  Object.fromEntries(
+    UNION_RANKS.map((league) => [
+      league,
+      sortUnionSuperfinalsDrivers(
+        UNION_SUPERFINALS_INITIAL[league]
+      ).map(({ team, pilota }) => ({
+        team,
+        pilota,
+      })),
+    ])
+  )
+)};
+
+// UNION SUPERFINALS - Visualizzazione piloti per lega
+
+function renderUnionSuperfinals() {
+  const tabsContainer = document.getElementById("unionSuperfinalsTabs");
+  const viewer = document.getElementById("unionSuperfinalsViewer");
+
+  if (!tabsContainer || !viewer) return;
+
+  tabsContainer.innerHTML = "";
+  viewer.innerHTML = "";
+
+  function showSuperfinalsLeague(league) {
+    tabsContainer.querySelectorAll("button").forEach(function(btn) {
+            const active = btn.dataset.league === league;
+
+      btn.classList.toggle("active", active);
+
+      btn.style.background = active
+        ? "linear-gradient(135deg,#7e22ce,#a855f7,#6b21a8)"
+        : "linear-gradient(135deg,#2e1065,#581c87)";
+
+      btn.style.borderColor = active ? "#e9d5ff" : "#a855f7";
+
+      btn.style.boxShadow = active
+        ? "0 0 18px rgba(192,132,252,.65)"
+        : "0 0 12px rgba(168,85,247,.22)";
+    });
+
+    viewer.innerHTML = "";
+
+    const drivers = unionSuperfinals[league] || [];
+
+    const heading = document.createElement("div");
+    heading.style.cssText =
+      "display:flex;justify-content:space-between;align-items:center;" +
+      "gap:12px;flex-wrap:wrap;margin:22px 0 14px;";
+
+        const title = document.createElement("div");
+
+    title.style.cssText =
+      "display:flex;flex-direction:column;gap:7px;" +
+      "border-left:4px solid #a855f7;padding-left:14px;";
+
+    const racingTitle = document.createElement("div");
+    racingTitle.textContent = league + "  •  SUPERFINALS";
+
+    racingTitle.style.cssText =
+      "font-size:clamp(22px,2.5vw,36px);" +
+      "font-weight:1000;font-style:italic;" +
+      "letter-spacing:1.5px;line-height:1.2;" +
+      "background:linear-gradient(180deg,#ffffff 0%,#e9d5ff 35%,#a855f7 75%,#d8b4fe 100%);" +
+      "-webkit-background-clip:text;background-clip:text;" +
+      "-webkit-text-fill-color:transparent;" +
+      "filter:drop-shadow(0 0 9px rgba(168,85,247,.55));";
+
+    const subtitle = document.createElement("div");
+    subtitle.textContent = "Piloti in ordine alfabetico";
+
+    subtitle.style.cssText =
+      "font-size:13px;font-weight:700;" +
+      "letter-spacing:1px;color:#c4b5d8;";
+
+    title.appendChild(racingTitle);
+    title.appendChild(subtitle);
+
+    const count = document.createElement("div");
+    count.textContent = drivers.length + " / 14 PILOTI";
+    count.style.cssText =
+      "font-size:12px;font-weight:900;letter-spacing:1px;" +
+      "color:#d8b4fe;border:1px solid rgba(192,132,252,.4);" +
+      "border-radius:999px;padding:8px 14px;" +
+      "background:rgba(192,132,252,.07);";
+
+    heading.appendChild(title);
+    heading.appendChild(count);
+    viewer.appendChild(heading);
+
+    const table = document.createElement("table");
+    table.style.cssText =
+      "width:100%;table-layout:fixed;border-collapse:collapse;" +
+      "color:white;font-size:13px;";
+
+    const thead = document.createElement("thead");
+    const header = document.createElement("tr");
+
+    const labels = ["N.", "TEAM", "PILOTA"];
+    const widths = ["10%", "25%", "65%"];
+
+    labels.forEach(function(label, index) {
+      const th = document.createElement("th");
+      th.textContent = label;
+      th.style.cssText =
+        "width:" + widths[index] + ";" +
+        "padding:14px 7px;border-bottom:2px solid #a855f7;" +
+        "text-align:left;font-size:12px;" +
+        "letter-spacing:.7px;color:#e9d5ff;";
+
+      header.appendChild(th);
+    });
+
+    thead.appendChild(header);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+
+    drivers.forEach(function(driver, index) {
+      const row = document.createElement("tr");
+
+      row.style.cssText =
+        "border-bottom:1px solid rgba(192,132,252,.20);" +
+        "background:" + (index % 2 === 0
+          ? "rgba(255,255,255,.025);"
+          : "transparent;");
+
+      const numberCell = document.createElement("td");
+      numberCell.style.cssText = "padding:12px 7px;";
+
+      const numberBadge = document.createElement("span");
+      numberBadge.textContent = String(index + 1);
+      numberBadge.style.cssText =
+        "display:inline-flex;align-items:center;justify-content:center;" +
+        "min-width:43px;height:33px;padding:0 5px;" +
+        "box-sizing:border-box;border-radius:9px;" +
+        "font-weight:900;font-size:16px;" +
+        "font-family:ui-monospace,Consolas,monospace;" +
+        "background:rgba(255,255,255,.045);" +
+        "color:#f4f6ff;border:1px solid rgba(255,255,255,.22);";
+
+      numberCell.appendChild(numberBadge);
+
+      const teamCell = document.createElement("td");
+      teamCell.style.cssText = "padding:12px 7px;";
+
+      const teamBadge = document.createElement("span");
+      teamBadge.textContent = driver.team;
+      teamBadge.style.cssText =
+        "display:inline-flex;align-items:center;justify-content:center;" +
+        "padding:7px 12px;border-radius:9px;" +
+        "font-size:13px;font-weight:900;" +
+        "color:#e9d5ff;background:rgba(168,85,247,.12);" +
+        "border:1px solid rgba(192,132,252,.35);";
+
+      teamCell.appendChild(teamBadge);
+
+      const pilotCell = document.createElement("td");
+      pilotCell.textContent = driver.pilota;
+      pilotCell.style.cssText =
+        "padding:12px 7px;font-size:16px;font-weight:800;" +
+        "color:#ffffff;overflow-wrap:anywhere;";
+
+      row.appendChild(numberCell);
+      row.appendChild(teamCell);
+      row.appendChild(pilotCell);
+
+      tbody.appendChild(row);
+    });
+
+    table.appendChild(tbody);
+    viewer.appendChild(table);
+
+    if (!drivers.length) {
+      const empty = document.createElement("div");
+      empty.textContent = "ELENCO PILOTI IN ATTESA DI DEFINIZIONE";
+      empty.style.cssText =
+        "padding:40px 12px;text-align:center;" +
+        "font-weight:800;letter-spacing:1px;color:#d8b4fe;";
+
+      viewer.appendChild(empty);
+    }
+  }
+
+  Object.keys(unionSuperfinals).forEach(function(league) {
+        const button = document.createElement("button");
+    button.type = "button";
+    button.className = "tab-btn saved preloaded";
+    button.dataset.league = league;
+    button.textContent = league;
+
+    button.style.cssText =
+      "color:#f3e8ff;" +
+      "background:linear-gradient(135deg,#2e1065,#581c87);" +
+      "border:1px solid #a855f7;" +
+      "box-shadow:0 0 12px rgba(168,85,247,.22);";
+
+    button.addEventListener("click", function() {
+      showSuperfinalsLeague(league);
+    });
+
+    tabsContainer.appendChild(button);
+  });
+
+  showSuperfinalsLeague("STAR");
+}
 
 // UNION FINALI - Visualizzazione dei 14 finalisti per lega
 
@@ -13526,6 +14474,48 @@ tr.appendChild(pilotCell);
 
 renderUnionFinalists();
 
+renderUnionSuperfinals();
+
+const unionOpenSuperfinals = document.getElementById("unionSuperfinalsOpen");
+const unionSuperfinalsPanel = document.getElementById("unionSuperfinalsPanel");
+
+if (unionOpenSuperfinals && unionSuperfinalsPanel) {
+  const backButton = document.createElement("button");
+  backButton.type = "button";
+  backButton.textContent = "TORNA AL PORTALE";
+  backButton.className = "union-provisional-close";
+
+  backButton.style.cssText =
+    "display:block;width:max-content;max-width:100%;" +
+    "margin:0 0 28px auto;padding:13px 28px;" +
+    "background:#092b1c;color:#fff;border:1px solid #16834d;" +
+    "border-radius:12px;font-size:15px;font-weight:900;" +
+    "white-space:nowrap;cursor:pointer;";
+
+  unionSuperfinalsPanel.insertBefore(
+    backButton,
+    unionSuperfinalsPanel.firstChild
+  );
+
+  function closeSuperfinals() {
+    unionSuperfinalsPanel.style.display = "none";
+    document.body.style.overflow = "";
+  }
+
+  unionOpenSuperfinals.addEventListener("click", function() {
+
+    unionSuperfinalsPanel.style.cssText =
+      "display:block;position:fixed;inset:0;z-index:99999;" +
+      "width:100%;height:100vh;height:100dvh;max-width:100vw;" +
+      "overflow-x:hidden;overflow-y:auto;box-sizing:border-box;" +
+      "margin:0;padding:32px 38px;background:#080b12;";
+
+    document.body.style.overflow = "hidden";
+  });
+
+  backButton.addEventListener("click", closeSuperfinals);
+}
+
 
 const unionOpenFinalists = document.getElementById("unionFinalistsOpen");
 const unionFinalistsPanel = document.getElementById("unionFinalistsPanel");
@@ -13698,27 +14688,128 @@ function showFinalResultsLeague(league) {
 const unionStatisticsOpen = document.getElementById("unionStatisticsOpen");
 const unionStatisticsPanel = document.getElementById("unionStatisticsPanel");
 const unionStatisticsBack = document.getElementById("unionStatisticsBack");
+const unionStatisticsHeader = document.getElementById("unionStatisticsHeader");
+const unionStatisticsTabs = document.getElementById("unionStatisticsTabs");
+const unionStatisticsViewer = document.getElementById("unionStatisticsViewer");
 
 if (
   unionStatisticsOpen &&
   unionStatisticsPanel &&
-  unionStatisticsBack
+  unionStatisticsBack &&
+  unionStatisticsHeader &&
+  unionStatisticsTabs &&
+  unionStatisticsViewer
 ) {
+  const statisticsLabels = [
+  "MEDAGLIERE TEAM",
+  "POLE POSITION TEAM %",
+  "GIRI VELOCI TEAM %",
+  "UTILIZZO VETTURE %",
+  "RECORD ASSOLUTI",
+  "ASSENZE TEAM %",
+  "PENALITÀ TEAM %",
+  "RITIRI TEAM %"
+];
+
+  const statisticsSections = Array.from(
+    unionStatisticsViewer.querySelectorAll(".stats-section")
+  );
+
+  const returnButton = document.createElement("button");
+  returnButton.type = "button";
+  returnButton.textContent = "TORNA ALLE STATISTICHE";
+  returnButton.style.cssText =
+    "display:block;width:max-content;max-width:100%;" +
+    "margin:0 0 24px auto;padding:13px 28px;" +
+    "background:#092b1c;color:#fff;border:1px solid #16834d;" +
+    "border-radius:12px;font-size:15px;font-weight:900;" +
+    "cursor:pointer;";
+
+  unionStatisticsViewer.insertBefore(
+    returnButton,
+    unionStatisticsViewer.firstChild
+  );
+
+  function showStatisticsMenu() {
+    unionStatisticsHeader.style.display = "flex";
+    unionStatisticsTabs.style.display = "grid";
+    unionStatisticsBack.style.display = "block";
+    unionStatisticsViewer.style.display = "none";
+    returnButton.style.display = "none";
+
+    statisticsSections.forEach(function(section) {
+      section.style.display = "none";
+    });
+
+    unionStatisticsPanel.scrollTop = 0;
+  }
+
+  function showStatisticsSection(index) {
+    unionStatisticsHeader.style.display = "flex";
+    unionStatisticsTabs.style.display = "none";
+    unionStatisticsBack.style.display = "none";
+    unionStatisticsViewer.style.display = "block";
+    returnButton.style.display = "block";
+
+    statisticsSections.forEach(function(section, i) {
+      section.style.display = i === index ? "block" : "none";
+    });
+
+    unionStatisticsPanel.scrollTop = 0;
+  }
+
+  unionStatisticsTabs.style.cssText =
+    "display:grid;" +
+    "grid-template-columns:repeat(4,minmax(0,1fr));" +
+    "gap:14px;width:100%;max-width:1400px;" +
+    "margin:0 auto 24px;";
+
+  statisticsLabels.forEach(function(label, index) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "tab-btn saved preloaded";
+    btn.textContent = label;
+    btn.style.cssText =
+      "width:100%;min-width:0;min-height:54px;" +
+      "padding:12px 8px;border-radius:12px;" +
+      "font-size:clamp(12px,1.5vw,17px);" +
+      "font-weight:900;letter-spacing:.6px;" +
+      "white-space:normal;text-align:center;" +
+      "color:#e0f7ff;" +
+      "background:linear-gradient(135deg,#082f49,#0369a1,#075985);" +
+            "border:1px solid #e5c35a;" +
+      "text-shadow:0 0 8px rgba(56,189,248,.65);" +
+      "box-shadow:0 0 14px rgba(56,189,248,.35),0 0 8px rgba(255,215,0,.40);" +
+      "cursor:pointer;";
+
+    btn.addEventListener("click", function() {
+      showStatisticsSection(index);
+    });
+
+    unionStatisticsTabs.appendChild(btn);
+  });
+
+  returnButton.addEventListener("click", function() {
+    showStatisticsMenu();
+  });
+
   unionStatisticsOpen.addEventListener("click", function() {
     unionStatisticsPanel.style.cssText =
       "display:block;position:fixed;inset:0;z-index:99999;" +
       "width:100%;height:100vh;height:100dvh;max-width:100vw;" +
       "overflow-x:hidden;overflow-y:auto;box-sizing:border-box;" +
-      "margin:0;padding:24px;background:#080b12;";
+      "margin:0;padding:32px 38px;background:#080b12;";
 
     document.body.style.overflow = "hidden";
-    unionStatisticsPanel.scrollTop = 0;
+    showStatisticsMenu();
   });
 
   unionStatisticsBack.addEventListener("click", function() {
     unionStatisticsPanel.style.display = "none";
     document.body.style.overflow = "";
   });
+
+  showStatisticsMenu();
 }
 
 function renderRacePngTabs() {
@@ -17376,8 +18467,8 @@ function calculateUnionTeamWithdrawals(
     const withdrawals = initialPilots - activePilots
 
     const percentage =
-      totalWithdrawals > 0
-        ? (withdrawals / totalWithdrawals) * 100
+      initialPilots > 0
+        ? (withdrawals / initialPilots) * 100
         : 0
 
     return {
@@ -19185,11 +20276,15 @@ const lastCreatedMovementText = useMemo(() => {
     <div
       role="dialog"
       aria-modal="true"
-      aria-labelledby="union-provisional-export-title"
+            aria-labelledby="union-provisional-export-title"
       style={{
         position: "relative",
         width: "100%",
         maxWidth: 480,
+        maxHeight: "calc(100dvh - 40px)",
+        overflowY: "auto",
+        overscrollBehavior: "contain",
+        boxSizing: "border-box",
         padding: 30,
         borderRadius: 22,
         border: "1px solid rgba(96,165,250,0.45)",
@@ -19486,6 +20581,46 @@ style={{
   </label>
 </div>
 
+<div style={{ textAlign: "left", marginBottom: 24 }}>
+  <div
+    style={{
+      color: "#facc15",
+      fontWeight: 900,
+      fontSize: 14,
+      marginBottom: 12,
+    }}
+  >
+    5. SUPERFINALS UNION 2026
+  </div>
+
+  <label
+    style={{
+      display: "flex",
+      alignItems: "center",
+      gap: 12,
+      padding: 16,
+      borderRadius: 12,
+      background: "#2e1065",
+      border: "1px solid #a855f7",
+      color: "#ffffff",
+      fontWeight: 800,
+      cursor: "pointer",
+    }}
+  >
+    <input
+      type="checkbox"
+      checked={unionShowSuperfinals}
+      onChange={(e) => setUnionShowSuperfinals(e.target.checked)}
+      style={{
+        width: 19,
+        height: 19,
+        accentColor: "#a855f7",
+      }}
+    />
+    Mostra Superfinals
+  </label>
+</div>
+
 <button
   type="button"
   onClick={() => {
@@ -19608,10 +20743,11 @@ race.value <= currentRace ||
 
     (
       race.value === currentRace &&
-      (
+            (
         unionShowFinalists ||
         unionShowFinalResults ||
-        unionShowStatistics
+        unionShowStatistics ||
+        unionShowSuperfinals
       )
     )
 ).map((race) => (
@@ -19959,8 +21095,9 @@ try {
   officialRace,
   unionShowFinalists,
   unionFinalistsSource,
-    unionShowFinalResults,
-  unionShowStatistics && !!unionDefinitiveStatistics
+  unionShowFinalResults,
+  unionShowStatistics && !!unionDefinitiveStatistics,
+  unionShowSuperfinals
 )
 }}
           style={{
@@ -21938,8 +23075,8 @@ e il numero di piloti inizialmente iscritti al Round2 Union 2026.
 
       <div>
         % RITIRI: incidenza percentuale dei ritiri
-        di ciascun Team sul totale dei ritiri
-        del Round 2.
+        di ciascun Team sul numero dei propri
+        piloti inizialmente iscritti al Round 2.
       </div>
 
       <div>
