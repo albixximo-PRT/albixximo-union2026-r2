@@ -19878,6 +19878,23 @@ borderRadius: 18,
   </p>
 )}
 
+{unionDefinitiveStatistics && (
+  <div
+    style={{
+      marginTop: 20,
+      padding: 16,
+      borderRadius: 12,
+      border: "1px solid rgba(34,197,94,0.45)",
+      background: "rgba(34,197,94,0.10)",
+      color: "#86efac",
+      fontWeight: 900,
+      textAlign: "center",
+    }}
+  >
+    ✓ STATISTICHE DEFINITIVE PRESENTI IN ARCHIVIO
+  </div>
+)}
+
 {unionStatisticsBackup && (
   <div
     style={{
