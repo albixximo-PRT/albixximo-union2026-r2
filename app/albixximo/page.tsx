@@ -15402,52 +15402,136 @@ function downloadUnionStatisticsFinal(
   backup: BackupFile,
   manualTeamOverrides: Record<string, string>
 ) {
-  const wins = calculateUnionTeamWins(
+  const podiums = calculateUnionTeamPodiums(
+    backup,
+    manualTeamOverrides
+  )
+
+  const poles = calculateUnionTeamPoles(
+    backup,
+    manualTeamOverrides
+  )
+
+  const fastestLaps = calculateUnionTeamFastestLaps(
+    backup,
+    manualTeamOverrides
+  )
+
+  const carUsage = calculateUnionCarUsage(backup)
+
+  const absoluteRecords = calculateUnionAbsoluteRecords(
+    backup,
+    manualTeamOverrides
+  )
+
+  const absences = calculateUnionTeamAbsences(
+    backup,
+    manualTeamOverrides
+  )
+
+  const penalties = calculateUnionTeamPenalties(
+    backup,
+    manualTeamOverrides
+  )
+
+  const withdrawals = calculateUnionTeamWithdrawals(
     backup,
     manualTeamOverrides
   )
 
   if (
-    wins.unresolvedPilots.length > 0 ||
-    wins.missingWins.length > 0 ||
-    wins.totalWins !== wins.lobbiesChecked
+    podiums.unresolvedPilots.length > 0 ||
+    podiums.missingPodiums.length > 0 ||
+    podiums.totalPodiums !== podiums.lobbiesChecked * 3 ||
+    poles.unresolvedPilots.length > 0 ||
+    poles.missingPoles.length > 0 ||
+    poles.totalPoles !== poles.lobbiesChecked ||
+    fastestLaps.unresolvedPilots.length > 0 ||
+    fastestLaps.missingFastestLaps.length > 0 ||
+    fastestLaps.totalFastestLaps !== fastestLaps.lobbiesChecked ||
+    absences.unresolvedPilots.length > 0 ||
+    penalties.unresolvedPilots.length > 0 ||
+    withdrawals.unresolvedPilots.length > 0 ||
+    withdrawals.ranking.some(
+      (item) => item.withdrawals < 0
+    ) ||
+    withdrawals.ranking.reduce(
+      (sum, item) => sum + item.withdrawals,
+      0
+    ) !== withdrawals.totalWithdrawals
   ) {
     alert(
-      "Impossibile salvare: ci sono ancora vittorie non attribuite o lobby da verificare."
+      "Impossibile salvare: sono presenti statistiche da verificare."
     )
     return false
   }
 
-  const initialPilotsByTeam = calculateUnionInitialTeamDrivers()
+  const initialPilotsByTeam =
+    calculateUnionInitialTeamDrivers()
 
-const initialDrivers = {
-  total: Array.from(initialPilotsByTeam.values()).reduce(
-    (sum, count) => sum + count,
-    0
-  ),
-  teams: initialPilotsByTeam.size,
-  byTeam: Object.fromEntries(initialPilotsByTeam),
-}
-  
+  const initialDrivers = {
+    total: Array.from(initialPilotsByTeam.values()).reduce(
+      (sum, count) => sum + count,
+      0
+    ),
+    teams: initialPilotsByTeam.size,
+    byTeam: Object.fromEntries(initialPilotsByTeam),
+  }
+
   const definitiveStatistics = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     type: "UNION_2026_ROUND_2_DEFINITIVE_STATISTICS",
     savedAt: new Date().toISOString(),
     racesIncluded: [1, 2, 3, 4, 5],
     sourceBackupSavedAt: backup.savedAt,
-    initialDrivers: {
-  total: Array.from(calculateUnionInitialTeamDrivers().values()).reduce(
-    (sum, count) => sum + count,
-    0
-  ),
-  teams: calculateUnionInitialTeamDrivers().size,
-  byTeam: Object.fromEntries(calculateUnionInitialTeamDrivers()),
-},
+    initialDrivers,
     teamOverrides: manualTeamOverrides,
-    wins: {
-      total: wins.totalWins,
-      lobbiesChecked: wins.lobbiesChecked,
-      ranking: wins.ranking,
+
+    podiums: {
+      total: podiums.totalPodiums,
+      lobbiesChecked: podiums.lobbiesChecked,
+      ranking: podiums.ranking,
+    },
+
+    poles: {
+      total: poles.totalPoles,
+      lobbiesChecked: poles.lobbiesChecked,
+      ranking: poles.ranking,
+    },
+
+    fastestLaps: {
+      total: fastestLaps.totalFastestLaps,
+      lobbiesChecked: fastestLaps.lobbiesChecked,
+      ranking: fastestLaps.ranking,
+    },
+
+    carUsage: {
+      total: carUsage.totalCars,
+      raceIncluded: 1,
+      ranking: carUsage.ranking,
+    },
+
+    absoluteRecords,
+
+    absences: {
+      total: absences.totalAbsences,
+      totalJustified: absences.totalJustified,
+      totalUnjustified: absences.totalUnjustified,
+      lobbiesChecked: absences.lobbiesChecked,
+      ranking: absences.ranking,
+    },
+
+    penalties: {
+      total: penalties.totalPenalties,
+      lobbiesChecked: penalties.lobbiesChecked,
+      ranking: penalties.ranking,
+    },
+
+    withdrawals: {
+      total: withdrawals.totalWithdrawals,
+      totalInitialPilots: withdrawals.totalInitialPilots,
+      totalActivePilots: withdrawals.totalActivePilots,
+      ranking: withdrawals.ranking,
     },
   }
 
@@ -21286,16 +21370,17 @@ e il numero di piloti inizialmente iscritti al Round2 Union 2026.
   </div>
 )}
 
-{unionStatisticsWins && (
+{unionStatisticsPodiums &&
+  unionStatisticsPoles &&
+  unionStatisticsFastestLaps &&
+  unionStatisticsCarUsage &&
+  unionStatisticsAbsoluteRecords &&
+  unionStatisticsAbsences &&
+  unionStatisticsPenalties &&
+  unionStatisticsWithdrawals && (
   <div style={{ marginTop: 18, marginBottom: 18 }}>
     <button
       type="button"
-      disabled={
-        unionStatisticsWins.unresolvedPilots.length > 0 ||
-        unionStatisticsWins.missingWins.length > 0 ||
-        unionStatisticsWins.totalWins !==
-          unionStatisticsWins.lobbiesChecked
-      }
       onClick={() => {
         if (!unionStatisticsBackup) return
 
@@ -21318,13 +21403,7 @@ e il numero di piloti inizialmente iscritti al Round2 Union 2026.
         fontSize: 14,
         fontWeight: 900,
         cursor: "pointer",
-        opacity:
-          unionStatisticsWins.unresolvedPilots.length > 0 ||
-          unionStatisticsWins.missingWins.length > 0 ||
-          unionStatisticsWins.totalWins !==
-            unionStatisticsWins.lobbiesChecked
-            ? 0.45
-            : 1,
+                opacity: 1,
       }}
     >
       💾 SALVA STATISTICHE DEFINITIVE
