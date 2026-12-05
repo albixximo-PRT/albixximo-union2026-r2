@@ -3772,7 +3772,12 @@ const [unionStatisticsTeamDraft, setUnionStatisticsTeamDraft] =
 const [unionStatisticsImportError, setUnionStatisticsImportError] =
   useState("")
 
-const unionStatisticsWins = useMemo(
+const [
+  unionDefinitiveStatistics,
+  setUnionDefinitiveStatistics
+] = useState<UnionDefinitiveStatistics | null>(null)
+
+  const unionStatisticsWins = useMemo(
   () =>
     unionStatisticsBackup
       ? calculateUnionTeamWins(
@@ -3790,8 +3795,16 @@ const unionStatisticsPodiums = useMemo(
           unionStatisticsBackup,
           unionStatisticsTeamOverrides
         )
-      : null,
-  [unionStatisticsBackup, unionStatisticsTeamOverrides]
+      : unionDefinitiveStatistics
+        ? {
+            ranking: unionDefinitiveStatistics.podiums.ranking,
+            totalPodiums: unionDefinitiveStatistics.podiums.total,
+            lobbiesChecked: unionDefinitiveStatistics.podiums.lobbiesChecked,
+            unresolvedPilots: [],
+            missingPodiums: [],
+          }
+        : null,
+  [unionStatisticsBackup, unionStatisticsTeamOverrides, unionDefinitiveStatistics]
 )
 
 const unionStatisticsAbsences = useMemo(
@@ -3801,8 +3814,17 @@ const unionStatisticsAbsences = useMemo(
           unionStatisticsBackup,
           unionStatisticsTeamOverrides
         )
-      : null,
-  [unionStatisticsBackup, unionStatisticsTeamOverrides]
+      : unionDefinitiveStatistics
+        ? {
+            ranking: unionDefinitiveStatistics.absences.ranking,
+            totalAbsences: unionDefinitiveStatistics.absences.total,
+            totalJustified: unionDefinitiveStatistics.absences.totalJustified,
+            totalUnjustified: unionDefinitiveStatistics.absences.totalUnjustified,
+            lobbiesChecked: unionDefinitiveStatistics.absences.lobbiesChecked,
+            unresolvedPilots: [],
+          }
+        : null,
+  [unionStatisticsBackup, unionStatisticsTeamOverrides, unionDefinitiveStatistics]
 )
 
 const unionStatisticsPenalties = useMemo(
@@ -3812,8 +3834,15 @@ const unionStatisticsPenalties = useMemo(
           unionStatisticsBackup,
           unionStatisticsTeamOverrides
         )
-      : null,
-  [unionStatisticsBackup, unionStatisticsTeamOverrides]
+      : unionDefinitiveStatistics
+        ? {
+            ranking: unionDefinitiveStatistics.penalties.ranking,
+            totalPenalties: unionDefinitiveStatistics.penalties.total,
+            lobbiesChecked: unionDefinitiveStatistics.penalties.lobbiesChecked,
+            unresolvedPilots: [],
+          }
+        : null,
+  [unionStatisticsBackup, unionStatisticsTeamOverrides, unionDefinitiveStatistics]
 )
 
 const unionStatisticsWithdrawals = useMemo(
@@ -3823,8 +3852,16 @@ const unionStatisticsWithdrawals = useMemo(
           unionStatisticsBackup,
           unionStatisticsTeamOverrides
         )
-      : null,
-  [unionStatisticsBackup, unionStatisticsTeamOverrides]
+      : unionDefinitiveStatistics
+        ? {
+            ranking: unionDefinitiveStatistics.withdrawals.ranking,
+            totalWithdrawals: unionDefinitiveStatistics.withdrawals.total,
+            totalInitialPilots: unionDefinitiveStatistics.withdrawals.totalInitialPilots,
+            totalActivePilots: unionDefinitiveStatistics.withdrawals.totalActivePilots,
+            unresolvedPilots: [],
+          }
+        : null,
+  [unionStatisticsBackup, unionStatisticsTeamOverrides, unionDefinitiveStatistics]
 )
 
 const unionStatisticsPoles = useMemo(
@@ -3834,8 +3871,16 @@ const unionStatisticsPoles = useMemo(
           unionStatisticsBackup,
           unionStatisticsTeamOverrides
         )
-      : null,
-  [unionStatisticsBackup, unionStatisticsTeamOverrides]
+      : unionDefinitiveStatistics
+        ? {
+            ranking: unionDefinitiveStatistics.poles.ranking,
+            totalPoles: unionDefinitiveStatistics.poles.total,
+            lobbiesChecked: unionDefinitiveStatistics.poles.lobbiesChecked,
+            unresolvedPilots: [],
+            missingPoles: [],
+          }
+        : null,
+  [unionStatisticsBackup, unionStatisticsTeamOverrides, unionDefinitiveStatistics]
 )
 
 const unionStatisticsFastestLaps = useMemo(
@@ -3845,16 +3890,29 @@ const unionStatisticsFastestLaps = useMemo(
           unionStatisticsBackup,
           unionStatisticsTeamOverrides
         )
-      : null,
-  [unionStatisticsBackup, unionStatisticsTeamOverrides]
+      : unionDefinitiveStatistics
+        ? {
+            ranking: unionDefinitiveStatistics.fastestLaps.ranking,
+            totalFastestLaps: unionDefinitiveStatistics.fastestLaps.total,
+            lobbiesChecked: unionDefinitiveStatistics.fastestLaps.lobbiesChecked,
+            unresolvedPilots: [],
+            missingFastestLaps: [],
+          }
+        : null,
+  [unionStatisticsBackup, unionStatisticsTeamOverrides, unionDefinitiveStatistics]
 )
 
 const unionStatisticsCarUsage = useMemo(
   () =>
     unionStatisticsBackup
       ? calculateUnionCarUsage(unionStatisticsBackup)
-      : null,
-  [unionStatisticsBackup]
+      : unionDefinitiveStatistics
+        ? {
+            ranking: unionDefinitiveStatistics.carUsage.ranking,
+            totalCars: unionDefinitiveStatistics.carUsage.total,
+          }
+        : null,
+  [unionStatisticsBackup, unionDefinitiveStatistics]
 )
 
 const unionStatisticsAbsoluteRecords = useMemo(
@@ -3864,8 +3922,10 @@ const unionStatisticsAbsoluteRecords = useMemo(
           unionStatisticsBackup,
           unionStatisticsTeamOverrides
         )
-      : null,
-  [unionStatisticsBackup, unionStatisticsTeamOverrides]
+      : unionDefinitiveStatistics
+        ? unionDefinitiveStatistics.absoluteRecords
+        : null,
+  [unionStatisticsBackup, unionStatisticsTeamOverrides, unionDefinitiveStatistics]
 )
 
 const [unionFinalistsExcluded, setUnionFinalistsExcluded] =
@@ -4151,8 +4211,71 @@ const loadUnionOfficialHtmls = async (
     db.close()
   }
 }
+type UnionDefinitiveStatistics = {
+  schemaVersion: number
+  type: string
+  savedAt: string
+  racesIncluded: number[]
+  sourceBackupSavedAt: string
+
+  initialDrivers: {
+    total: number
+    teams: number
+    byTeam: Record<string, number>
+  }
+
+  teamOverrides: Record<string, string>
+
+  podiums: {
+    total: number
+    lobbiesChecked: number
+    ranking: ReturnType<typeof calculateUnionTeamPodiums>["ranking"]
+  }
+
+  poles: {
+    total: number
+    lobbiesChecked: number
+    ranking: ReturnType<typeof calculateUnionTeamPoles>["ranking"]
+  }
+
+  fastestLaps: {
+    total: number
+    lobbiesChecked: number
+    ranking: ReturnType<typeof calculateUnionTeamFastestLaps>["ranking"]
+  }
+
+  carUsage: {
+    total: number
+    raceIncluded: number
+    ranking: ReturnType<typeof calculateUnionCarUsage>["ranking"]
+  }
+
+  absoluteRecords: ReturnType<typeof calculateUnionAbsoluteRecords>
+
+  absences: {
+    total: number
+    totalJustified: number
+    totalUnjustified: number
+    lobbiesChecked: number
+    ranking: ReturnType<typeof calculateUnionTeamAbsences>["ranking"]
+  }
+
+  penalties: {
+    total: number
+    lobbiesChecked: number
+    ranking: ReturnType<typeof calculateUnionTeamPenalties>["ranking"]
+  }
+
+  withdrawals: {
+    total: number
+    totalInitialPilots: number
+    totalActivePilots: number
+    ranking: ReturnType<typeof calculateUnionTeamWithdrawals>["ranking"]
+  }
+}
+
 const saveUnionDefinitiveStatistics = async (
-  statistics: object
+  statistics: UnionDefinitiveStatistics
 ): Promise<void> => {
   const db = await openUnionOfficialHtmlDb()
 
@@ -4176,11 +4299,11 @@ const saveUnionDefinitiveStatistics = async (
   }
 }
 
-const loadUnionDefinitiveStatistics = async (): Promise<object | null> => {
+const loadUnionDefinitiveStatistics = async (): Promise<UnionDefinitiveStatistics | null> => {
   const db = await openUnionOfficialHtmlDb()
 
   try {
-    return await new Promise<object | null>((resolve, reject) => {
+    return await new Promise<UnionDefinitiveStatistics | null>((resolve, reject) => {
       const transaction = db.transaction(
         "statistics",
         "readonly"
@@ -4198,10 +4321,7 @@ const loadUnionDefinitiveStatistics = async (): Promise<object | null> => {
   }
 }
 
-const [
-  unionDefinitiveStatistics,
-  setUnionDefinitiveStatistics
-] = useState<object | null>(null)
+
 
 useEffect(() => {
   let active = true
@@ -19946,11 +20066,15 @@ borderRadius: 18,
 
     <p>Gare rilevate: 1, 2, 3, 4, 5</p>
 
-    <p style={{ color: "#94a3b8", fontSize: 13 }}>
+        <p style={{ color: "#94a3b8", fontSize: 13 }}>
       Nessun dato del campionato è stato modificato.
     </p>
-    
-    
+  </div>
+)}
+
+{(unionStatisticsBackup || unionDefinitiveStatistics) && (
+  <div>
+
 {unionStatisticsPodiums && (
   <div
     style={{
@@ -21478,7 +21602,8 @@ e il numero di piloti inizialmente iscritti al Round2 Union 2026.
   </div>
 )}
 
-{unionStatisticsPodiums &&
+{unionStatisticsBackup &&
+  unionStatisticsPodiums &&
   unionStatisticsPoles &&
   unionStatisticsFastestLaps &&
   unionStatisticsCarUsage &&
