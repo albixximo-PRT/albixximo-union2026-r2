@@ -3756,6 +3756,7 @@ const [unionStatisticsTeamOverrides, setUnionStatisticsTeamOverrides] =
     "SCGT-Salvatore": "SCGT",
     "Ermau07": "RRT",
     "domydero": "SCGT",
+"TER_Sukku": "SCGT",
   })
 
   const [unionStatisticsEditingPilot, setUnionStatisticsEditingPilot] =
@@ -3808,6 +3809,17 @@ const unionStatisticsPenalties = useMemo(
   () =>
     unionStatisticsBackup
       ? calculateUnionTeamPenalties(
+          unionStatisticsBackup,
+          unionStatisticsTeamOverrides
+        )
+      : null,
+  [unionStatisticsBackup, unionStatisticsTeamOverrides]
+)
+
+const unionStatisticsWithdrawals = useMemo(
+  () =>
+    unionStatisticsBackup
+      ? calculateUnionTeamWithdrawals(
           unionStatisticsBackup,
           unionStatisticsTeamOverrides
         )
@@ -16590,6 +16602,121 @@ function calculateUnionAbsoluteRecords(
   return records
 }
 
+function calculateUnionTeamWithdrawals(
+  backup: BackupFile,
+  manualTeamOverrides: Record<string, string> = {}
+) {
+  const initialPilotsByTeam = calculateUnionInitialTeamDrivers()
+  const activePilotsByTeam = new Map<string, number>()
+  const rosterTeams = new Map<string, string>()
+  const unresolvedPilots: string[] = []
+  const countedPilots = new Set<string>()
+
+  for (const league of UNION_RANKS) {
+    for (const driver of UNION_DRIVERS_BY_RANK[league]) {
+      rosterTeams.set(
+        normalizeDriverLookupName(driver.gt7Id),
+        driver.teamCode
+      )
+    }
+  }
+
+  for (const team of initialPilotsByTeam.keys()) {
+    activePilotsByTeam.set(team, 0)
+  }
+
+  let totalActivePilots = 0
+
+  for (const league of UNION_RANKS) {
+    for (const pilot of backup.driverLeagueMap?.[league] || []) {
+      const normalizedPilot = normalizeDriverLookupName(pilot)
+
+      if (!normalizedPilot || countedPilots.has(normalizedPilot)) {
+        continue
+      }
+
+      countedPilots.add(normalizedPilot)
+      totalActivePilots++
+
+      const manualEntry = Object.entries(manualTeamOverrides).find(
+        ([name]) => normalizeDriverLookupName(name) === normalizedPilot
+      )
+
+      const overrideEntry = Object.entries(
+        backup.driverTeamOverrides || {}
+      ).find(
+        ([name]) => normalizeDriverLookupName(name) === normalizedPilot
+      )
+
+      const alias =
+        backup.driverAliasMap?.[league]?.[normalizedPilot]
+
+      let team = (
+        manualEntry?.[1] ||
+        overrideEntry?.[1] ||
+        getUnionDriverTeamCode(pilot) ||
+        rosterTeams.get(normalizedPilot) ||
+        getUnionDriverTeamCode(alias || pilot) ||
+        rosterTeams.get(
+          normalizeDriverLookupName(alias || pilot)
+        ) ||
+        ""
+      ).trim().toUpperCase()
+
+      if (team === "TML") team = "TLM"
+
+      if (!initialPilotsByTeam.has(team)) {
+        unresolvedPilots.push(`${league} · ${pilot}`)
+        continue
+      }
+
+      activePilotsByTeam.set(
+        team,
+        (activePilotsByTeam.get(team) || 0) + 1
+      )
+    }
+  }
+
+  const totalInitialPilots = Array.from(
+    initialPilotsByTeam.values()
+  ).reduce((sum, count) => sum + count, 0)
+
+  const totalWithdrawals =
+    totalInitialPilots - totalActivePilots
+
+  const ranking = Array.from(
+    initialPilotsByTeam.entries()
+  ).map(([team, initialPilots]) => {
+    const activePilots = activePilotsByTeam.get(team) || 0
+    const withdrawals = initialPilots - activePilots
+
+    const percentage =
+      totalWithdrawals > 0
+        ? (withdrawals / totalWithdrawals) * 100
+        : 0
+
+    return {
+      team,
+      initialPilots,
+      activePilots,
+      withdrawals,
+      percentage,
+    }
+  }).sort(
+    (a, b) =>
+      b.percentage - a.percentage ||
+      a.team.localeCompare(b.team)
+  )
+
+  return {
+    ranking,
+    totalInitialPilots,
+    totalActivePilots,
+    totalWithdrawals,
+    unresolvedPilots,
+  }
+}
+
 function exportChampionshipBackup() {
   try {
     const backup: BackupFile = {
@@ -20922,6 +21049,238 @@ e il numero di piloti inizialmente iscritti al Round2 Union 2026.
             </div>
           )
         )}
+      </div>
+    )}
+  </div>
+)}
+
+{unionStatisticsWithdrawals && (
+  <div
+    style={{
+      marginTop: 24,
+      paddingTop: 20,
+      borderTop: "1px solid rgba(255,255,255,0.15)",
+    }}
+  >
+    <h3
+      style={{
+        color: "#facc15",
+        fontSize: 18,
+        fontWeight: 900,
+        marginBottom: 16,
+      }}
+    >
+      📉 RITIRI PER TEAM
+    </h3>
+
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        gap: 20,
+        marginBottom: 16,
+        color: "#94a3b8",
+        fontSize: 13,
+      }}
+    >
+      <div>
+        Iscritti iniziali:{" "}
+        <strong>
+          {unionStatisticsWithdrawals.totalInitialPilots}
+        </strong>
+      </div>
+
+      <div>
+        Piloti attivi G5:{" "}
+        <strong style={{ color: "#86efac" }}>
+          {unionStatisticsWithdrawals.totalActivePilots}
+        </strong>
+      </div>
+
+      <div>
+        Ritiri totali:{" "}
+        <strong style={{ color: "#f87171" }}>
+          {unionStatisticsWithdrawals.totalWithdrawals}
+        </strong>
+      </div>
+
+      <div>
+        Team:{" "}
+        <strong>
+          {unionStatisticsWithdrawals.ranking.length}
+        </strong>
+      </div>
+    </div>
+
+    <div style={{ overflowX: "auto" }}>
+      <table
+        style={{
+          width: "100%",
+          borderCollapse: "collapse",
+          fontSize: 13,
+        }}
+      >
+        <thead>
+          <tr style={{ color: "#38bdf8" }}>
+            <th style={{ padding: 10, textAlign: "left" }}>
+              POS.
+            </th>
+
+            <th style={{ padding: 10, textAlign: "left" }}>
+              TEAM
+            </th>
+
+            <th style={{ padding: 10, textAlign: "right" }}>
+              PILOTI G1
+            </th>
+
+            <th style={{ padding: 10, textAlign: "right" }}>
+              PILOTI G5
+            </th>
+
+            <th style={{ padding: 10, textAlign: "right" }}>
+              RITIRI
+            </th>
+
+            <th style={{ padding: 10, textAlign: "right" }}>
+              % RITIRI
+            </th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {unionStatisticsWithdrawals.ranking.map(
+            (item, index) => (
+              <tr
+                key={item.team}
+                style={{
+                  borderTop:
+                    "1px solid rgba(255,255,255,0.10)",
+                }}
+              >
+                <td style={{ padding: 10 }}>
+                  {index + 1}°
+                </td>
+
+                <td style={{ padding: 10, fontWeight: 800 }}>
+                  {item.team}
+                </td>
+
+                <td style={{ padding: 10, textAlign: "right" }}>
+                  {item.initialPilots}
+                </td>
+
+                <td style={{ padding: 10, textAlign: "right" }}>
+                  {item.activePilots}
+                </td>
+
+                <td
+                  style={{
+                    padding: 10,
+                    textAlign: "right",
+                    color:
+                      item.withdrawals === 0
+                        ? "#86efac"
+                        : "#f87171",
+                    fontWeight: 900,
+                  }}
+                >
+                  {item.withdrawals}
+                </td>
+
+                <td
+                  style={{
+                    padding: 10,
+                    textAlign: "right",
+                    color: "#38bdf8",
+                    fontWeight: 900,
+                  }}
+                >
+                  {item.percentage.toFixed(2)}%
+                </td>
+              </tr>
+            )
+          )}
+        </tbody>
+      </table>
+    </div>
+
+    <div
+      style={{
+        marginTop: 16,
+        padding: "12px 14px",
+        borderRadius: 10,
+        background: "rgba(56,189,248,0.06)",
+        border: "1px solid rgba(56,189,248,0.20)",
+        color: "#94a3b8",
+        fontSize: 12,
+        lineHeight: 1.7,
+      }}
+    >
+      <strong style={{ color: "#38bdf8" }}>
+        CRITERI DELLA CLASSIFICA
+      </strong>
+
+      <div>
+        RITIRI: differenza tra il numero di piloti
+        inizialmente iscritti e quelli ancora attivi
+        a Gara 5.
+      </div>
+
+      <div>
+        % RITIRI: incidenza percentuale dei ritiri
+        di ciascun Team sul totale dei ritiri
+        del Round 2.
+      </div>
+
+      <div>
+        Ordinamento per percentuale decrescente.
+      </div>
+
+      <div>
+        Statistiche riferite alle Gare 1–5, Finali escluse.
+      </div>
+    </div>
+
+    {unionStatisticsWithdrawals.unresolvedPilots.length > 0 && (
+      <div
+        style={{
+          marginTop: 16,
+          color: "#fca5a5",
+          fontSize: 12,
+        }}
+      >
+        <strong>
+          ⚠️ Piloti senza Team riconosciuto (
+          {unionStatisticsWithdrawals.unresolvedPilots.length})
+        </strong>
+
+        {unionStatisticsWithdrawals.unresolvedPilots.map(
+          (item, index) => (
+            <div key={index} style={{ padding: "3px 0" }}>
+              {item}
+            </div>
+          )
+        )}
+      </div>
+    )}
+
+    {(unionStatisticsWithdrawals.ranking.some(
+      (item) => item.withdrawals < 0
+    ) ||
+      unionStatisticsWithdrawals.ranking.reduce(
+        (sum, item) => sum + item.withdrawals,
+        0
+      ) !== unionStatisticsWithdrawals.totalWithdrawals) && (
+      <div
+        style={{
+          marginTop: 16,
+          color: "#fca5a5",
+          fontSize: 12,
+          fontWeight: 800,
+        }}
+      >
+        ⚠️ Conteggio ritiri per Team da verificare.
       </div>
     )}
   </div>
