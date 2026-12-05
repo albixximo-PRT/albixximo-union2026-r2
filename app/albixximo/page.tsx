@@ -14619,9 +14619,9 @@ function showFinalResultsLeague(league) {
     "border-radius:12px;font-size:15px;font-weight:900;" +
     "cursor:pointer;";
 
-  returnButton.addEventListener("click", function() {
+    returnButton.addEventListener("click", function() {
     unionFinalResultsViewer.innerHTML = "";
-    if (header) header.style.display = "";
+    if (header) header.style.display = "flex";
     unionFinalResultsTabs.style.display = "";
     backButton.style.display = "block";
   });
