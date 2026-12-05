@@ -4095,13 +4095,17 @@ const [unionOfficialLeagueHtmls, setUnionOfficialLeagueHtmls] = useState<
 >({})
 const openUnionOfficialHtmlDb = (): Promise<IDBDatabase> =>
   new Promise((resolve, reject) => {
-    const request = indexedDB.open("union-official-html-db", 1)
+    const request = indexedDB.open("union-official-html-db", 2)
 
     request.onupgradeneeded = () => {
       const db = request.result
 
       if (!db.objectStoreNames.contains("races")) {
         db.createObjectStore("races")
+      }
+
+      if (!db.objectStoreNames.contains("statistics")) {
+        db.createObjectStore("statistics")
       }
     }
 
@@ -4147,6 +4151,80 @@ const loadUnionOfficialHtmls = async (
     db.close()
   }
 }
+const saveUnionDefinitiveStatistics = async (
+  statistics: object
+): Promise<void> => {
+  const db = await openUnionOfficialHtmlDb()
+
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const transaction = db.transaction(
+        "statistics",
+        "readwrite"
+      )
+
+      transaction
+        .objectStore("statistics")
+        .put(statistics, "round2-definitive")
+
+      transaction.oncomplete = () => resolve()
+      transaction.onerror = () => reject(transaction.error)
+      transaction.onabort = () => reject(transaction.error)
+    })
+  } finally {
+    db.close()
+  }
+}
+
+const loadUnionDefinitiveStatistics = async (): Promise<object | null> => {
+  const db = await openUnionOfficialHtmlDb()
+
+  try {
+    return await new Promise<object | null>((resolve, reject) => {
+      const transaction = db.transaction(
+        "statistics",
+        "readonly"
+      )
+
+      const request = transaction
+        .objectStore("statistics")
+        .get("round2-definitive")
+
+      request.onsuccess = () => resolve(request.result ?? null)
+      request.onerror = () => reject(request.error)
+    })
+  } finally {
+    db.close()
+  }
+}
+
+const [
+  unionDefinitiveStatistics,
+  setUnionDefinitiveStatistics
+] = useState<object | null>(null)
+
+useEffect(() => {
+  let active = true
+
+  loadUnionDefinitiveStatistics()
+    .then((statistics) => {
+      if (!active || !statistics) return
+
+      setUnionDefinitiveStatistics(statistics)
+      setUnionStatisticsFinalized(true)
+    })
+    .catch((error) => {
+      console.error(
+        "Errore recupero statistiche definitive:",
+        error
+      )
+    })
+
+  return () => {
+    active = false
+  }
+}, [])
+
 const [loadingLeagueHtmls, setLoadingLeagueHtmls] = useState<
   Partial<Record<ChampionshipLeagueKey, boolean>>
 >({})
@@ -15398,7 +15476,7 @@ async function importUnionStatisticsBackup(file: File) {
 
 
 
-function downloadUnionStatisticsFinal(
+async function downloadUnionStatisticsFinal(
   backup: BackupFile,
   manualTeamOverrides: Record<string, string>
 ) {
@@ -15533,6 +15611,19 @@ function downloadUnionStatisticsFinal(
       totalActivePilots: withdrawals.totalActivePilots,
       ranking: withdrawals.ranking,
     },
+  }
+
+    try {
+        await saveUnionDefinitiveStatistics(definitiveStatistics)
+    setUnionDefinitiveStatistics(definitiveStatistics)
+  } catch (error) {
+    console.error("Errore salvataggio statistiche:", error)
+
+    alert(
+      "Impossibile salvare le statistiche definitive nell'archivio locale."
+    )
+
+    return false
   }
 
   const blob = new Blob(
@@ -21381,10 +21472,10 @@ e il numero di piloti inizialmente iscritti al Round2 Union 2026.
   <div style={{ marginTop: 18, marginBottom: 18 }}>
     <button
       type="button"
-      onClick={() => {
+            onClick={async () => {
         if (!unionStatisticsBackup) return
 
-        const saved = downloadUnionStatisticsFinal(
+        const saved = await downloadUnionStatisticsFinal(
           unionStatisticsBackup,
           unionStatisticsTeamOverrides
         )
