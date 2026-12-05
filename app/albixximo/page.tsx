@@ -3770,6 +3770,17 @@ const unionStatisticsWins = useMemo(
   [unionStatisticsBackup, unionStatisticsTeamOverrides]
 )
 
+const unionStatisticsPodiums = useMemo(
+  () =>
+    unionStatisticsBackup
+      ? calculateUnionTeamPodiums(
+          unionStatisticsBackup,
+          unionStatisticsTeamOverrides
+        )
+      : null,
+  [unionStatisticsBackup, unionStatisticsTeamOverrides]
+)
+
 const [unionFinalistsExcluded, setUnionFinalistsExcluded] =
   useState<Partial<Record<ChampionshipLeagueKey, string[]>>>({})
 
@@ -15506,6 +15517,162 @@ const ranking = Array.from(winsByTeam.entries())
 }
 
 
+function calculateUnionTeamPodiums(
+  backup: BackupFile,
+  manualTeamOverrides: Record<string, string> = {}
+) {
+  const podiumsByTeam = new Map<
+    string,
+    { first: number; second: number; third: number }
+  >()
+
+  const unresolvedPilots: string[] = []
+  const missingPodiums: string[] = []
+
+  let totalPodiums = 0
+  let lobbiesChecked = 0
+
+  const overrides = backup.driverTeamOverrides || {}
+  const closedLobbies = backup.championshipState.closedLobbies || {}
+
+  for (let raceNumber = 1; raceNumber <= 5; raceNumber++) {
+    const raceState = backup.championshipState.races[raceNumber]
+    if (!raceState) continue
+
+    for (const league of UNION_RANKS) {
+      const leagueLobbies = raceState[league]
+      if (!leagueLobbies) continue
+
+      for (const [lobby, snapshot] of Object.entries(leagueLobbies)) {
+        if (!snapshot) continue
+
+        const closedFromRace = closedLobbies[lobby]
+
+        if (
+          typeof closedFromRace === "number" &&
+          raceNumber >= closedFromRace
+        ) {
+          continue
+        }
+
+        lobbiesChecked++
+
+        for (const position of [1, 2, 3]) {
+          const podiumRows = (snapshot.finalRows || []).filter(
+            (row) => row.posGara === position
+          )
+
+          if (podiumRows.length !== 1) {
+            missingPodiums.push(
+              `Gara ${raceNumber} · ${league} · ${lobby} · P${position} · ${podiumRows.length} risultati`
+            )
+            continue
+          }
+
+          const row = podiumRows[0]
+          const pilot = row.pilota.trim()
+
+          const status = String(
+            position === 1
+              ? row.tempoTotaleGara
+              : row.distaccoDalPrimo
+          ).trim().toUpperCase()
+
+          if (
+            !pilot ||
+            /^(NC|DNF|DNF-I|DNFV|DNP|ASS-I|ASS-G|BOX|DSQ|A)$/.test(status)
+          ) {
+            missingPodiums.push(
+              `Gara ${raceNumber} · ${league} · ${lobby} · P${position} · ${pilot} · ${status}`
+            )
+            continue
+          }
+
+          const overrideEntry = Object.entries(overrides).find(
+            ([name]) =>
+              normalizeDriverLookupName(name) ===
+              normalizeDriverLookupName(pilot)
+          )
+
+          const manualEntry = Object.entries(manualTeamOverrides).find(
+            ([name]) =>
+              normalizeDriverLookupName(name) ===
+              normalizeDriverLookupName(pilot)
+          )
+
+          let team = (
+            manualEntry?.[1] ||
+            overrideEntry?.[1] ||
+            getUnionDriverTeamCode(pilot) ||
+            ""
+          ).trim().toUpperCase()
+
+          if (team === "TML") {
+            team = "TLM"
+          }
+
+          if (!team || team === "—") {
+            unresolvedPilots.push(
+              `Gara ${raceNumber} · ${league} · ${lobby} · P${position} · ${pilot}`
+            )
+            continue
+          }
+
+          const counts = podiumsByTeam.get(team) || {
+            first: 0,
+            second: 0,
+            third: 0,
+          }
+
+          if (position === 1) counts.first++
+          if (position === 2) counts.second++
+          if (position === 3) counts.third++
+
+          podiumsByTeam.set(team, counts)
+          totalPodiums++
+        }
+      }
+    }
+  }
+
+  const initialPilotsByTeam = calculateUnionInitialTeamDrivers()
+
+  const ranking = Array.from(podiumsByTeam.entries())
+    .map(([team, counts]) => {
+      const pilots = initialPilotsByTeam.get(team) || 0
+
+      const podiums =
+        counts.first + counts.second + counts.third
+
+      const percentage =
+        pilots > 0 ? (podiums / pilots) * 100 : 0
+
+      return {
+        team,
+        first: counts.first,
+        second: counts.second,
+        third: counts.third,
+        podiums,
+        pilots,
+        percentage,
+      }
+    })
+    .sort(
+      (a, b) =>
+        b.percentage - a.percentage ||
+        b.podiums - a.podiums ||
+        a.team.localeCompare(b.team)
+    )
+
+  return {
+    ranking,
+    totalPodiums,
+    lobbiesChecked,
+    unresolvedPilots,
+    missingPodiums,
+  }
+}
+
 function exportChampionshipBackup() {
   try {
     const backup: BackupFile = {
@@ -18830,16 +18997,196 @@ borderRadius: 18,
   </div>
 ))}
 
+            </div>
+    )}
+  </div>
+)}
+
+{unionStatisticsPodiums && (
+  <div
+    style={{
+      marginTop: 24,
+      paddingTop: 20,
+      borderTop: "1px solid rgba(255,255,255,0.15)",
+    }}
+  >
+    <h3
+      style={{
+        color: "#facc15",
+        fontSize: 18,
+        fontWeight: 900,
+        marginBottom: 16,
+      }}
+    >
+      🏆 PODI PER TEAM
+    </h3>
+
+    <div
+      style={{
+        display: "flex",
+        flexWrap: "wrap",
+        gap: 16,
+        marginBottom: 18,
+        color: "#cbd5e1",
+        fontSize: 13,
+      }}
+    >
+      <span>
+        Lobby analizzate:{" "}
+        <strong>{unionStatisticsPodiums.lobbiesChecked}</strong>
+      </span>
+
+      <span>
+        Podi attribuiti:{" "}
+        <strong>{unionStatisticsPodiums.totalPodiums}</strong>
+      </span>
+
+      <span>
+        Team individuati:{" "}
+        <strong>{unionStatisticsPodiums.ranking.length}</strong>
+      </span>
+    </div>
+
+    <div style={{ width: "100%", overflowX: "auto" }}>
+      <table
+        style={{
+          width: "100%",
+          borderCollapse: "collapse",
+          fontSize: 13,
+          color: "#ffffff",
+        }}
+      >
+        <thead>
+          <tr style={{ color: "#38bdf8" }}>
+            <th style={{ padding: 10, textAlign: "left" }}>POS.</th>
+            <th style={{ padding: 10, textAlign: "left" }}>TEAM</th>
+            <th style={{ padding: 10, textAlign: "center" }}>🥇</th>
+            <th style={{ padding: 10, textAlign: "center" }}>🥈</th>
+            <th style={{ padding: 10, textAlign: "center" }}>🥉</th>
+            <th style={{ padding: 10, textAlign: "right" }}>
+              PODI TOTALI
+            </th>
+            <th style={{ padding: 10, textAlign: "right" }}>
+              PODI / PILOTI (%)
+            </th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {unionStatisticsPodiums.ranking.map((item, index) => (
+            <tr
+              key={item.team}
+              style={{
+                borderTop: "1px solid rgba(255,255,255,0.10)",
+              }}
+            >
+              <td style={{ padding: 10 }}>{index + 1}°</td>
+
+              <td style={{ padding: 10, fontWeight: 800 }}>
+                {item.team}
+              </td>
+
+              <td style={{
+                padding: 10,
+                textAlign: "center",
+                color: "#facc15",
+                fontWeight: 900,
+              }}>
+                {item.first}
+              </td>
+
+              <td style={{
+                padding: 10,
+                textAlign: "center",
+                color: "#d1d5db",
+                fontWeight: 900,
+              }}>
+                {item.second}
+              </td>
+
+              <td style={{
+                padding: 10,
+                textAlign: "center",
+                color: "#cd7f32",
+                fontWeight: 900,
+              }}>
+                {item.third}
+              </td>
+
+              <td style={{
+                padding: 10,
+                textAlign: "right",
+                color: "#facc15",
+                fontWeight: 900,
+              }}>
+                {item.podiums}
+              </td>
+
+              <td style={{
+                padding: 10,
+                textAlign: "right",
+                color: "#38bdf8",
+                fontWeight: 900,
+              }}>
+                {item.pilots > 0
+                  ? `${item.percentage.toFixed(2)}%`
+                  : "—"}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    {unionStatisticsPodiums.missingPodiums.length > 0 && (
+      <div style={{
+        marginTop: 16,
+        padding: 14,
+        borderRadius: 10,
+        background: "rgba(251,191,36,0.08)",
+        border: "1px solid rgba(251,191,36,0.35)",
+        color: "#fcd34d",
+        fontSize: 12,
+      }}>
+        <strong>
+          ⚠️ PODI NON VALIDI O MANCANTI (
+          {unionStatisticsPodiums.missingPodiums.length})
+        </strong>
+
+        {unionStatisticsPodiums.missingPodiums.map((item, index) => (
+          <div key={index} style={{ padding: "3px 0" }}>
+            {item}
+          </div>
+        ))}
+      </div>
+    )}
+
+    {unionStatisticsPodiums.unresolvedPilots.length > 0 && (
+      <div style={{
+        marginTop: 16,
+        color: "#fca5a5",
+        fontSize: 12,
+      }}>
+        <strong>
+          ⚠️ Piloti a podio senza Team riconosciuto:
+        </strong>
+
+        {unionStatisticsPodiums.unresolvedPilots.map((item, index) => (
+          <div key={index} style={{ padding: "3px 0" }}>
+            {item}
+          </div>
+        ))}
       </div>
     )}
   </div>
 )}
+
   </div>
 )}
     </div>
   </div>
 )}
-      
+
       <div style={{ maxWidth: 1600, margin: "0 auto" }}>
   <div ref={appHeaderExportRef}>
     <AppHeader />
