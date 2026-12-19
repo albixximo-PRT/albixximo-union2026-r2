@@ -15358,6 +15358,86 @@ const styles = Array.from(parsed.head.querySelectorAll("style"))
 const bodyContent = parsed.body.innerHTML;
 
 frame.innerHTML = styles + bodyContent;
+
+// UNION - Pulsante download PDF classifica generale
+const pdfMetaPill = Array.from(frame.querySelectorAll("div")).find(
+  function(el) {
+    return el.children.length === 0 &&
+      /^Lega .+ • [0-9]+ piloti$/.test(el.textContent.trim());
+  }
+);
+
+if (pdfMetaPill && ${officialRaceForExport === 5 ? "true" : "false"}) {
+  const pdfPillWrap = document.createElement("div");
+
+  pdfPillWrap.style.cssText =
+    "display:flex;flex-direction:column;align-items:stretch;gap:8px;flex-shrink:0;";
+
+  pdfMetaPill.parentNode.insertBefore(pdfPillWrap, pdfMetaPill);
+  pdfPillWrap.appendChild(pdfMetaPill);
+
+  const pdfButton = document.createElement("button");
+
+  pdfButton.id = "unionDownloadPdf";
+  pdfButton.type = "button";
+  pdfButton.style.cssText = pdfMetaPill.style.cssText;
+
+  pdfButton.style.cssText +=
+    ";display:flex;align-items:center;justify-content:center;gap:8px;" +
+    "width:100%;cursor:pointer;color:#ffffff;" +
+    "background:linear-gradient(180deg,#8b202b,#451019);" +
+    "border:1px solid #ef5350;" +
+    "box-shadow:0 0 12px rgba(239,68,68,.30);";
+
+  pdfButton.innerHTML =
+    '<svg width="20" height="22" viewBox="0 0 24 28" aria-hidden="true">' +
+    '<path d="M2 1H15L22 8V27H2Z" fill="#dc2626" stroke="#ffaaaa"/>' +
+    '<path d="M15 1V8H22" fill="none" stroke="#fff"/>' +
+    '<text x="12" y="21" fill="#fff" font-size="8" font-weight="bold" text-anchor="middle">PDF</text>' +
+    '</svg><span>SCARICA PDF</span>';
+
+  pdfPillWrap.appendChild(pdfButton);
+
+  pdfButton.style.height = pdfMetaPill.getBoundingClientRect().height + "px";
+  pdfButton.style.boxSizing = "border-box";
+  pdfButton.style.paddingTop = "0";
+    pdfButton.style.paddingBottom = "0";
+
+  // PDF nascosto fino alla verifica di disponibilità
+  pdfButton.style.display = "none";
+
+  const pdfFileName = league.split(" ").join("-") + ".pdf";
+  const pdfUrl = "/Classifiche/PDF/" + pdfFileName;
+
+  fetch(pdfUrl, {
+    method: "HEAD",
+    cache: "no-store"
+  })
+    .then(function(response) {
+      const contentType = response.headers.get("content-type") || "";
+
+      if (
+        response.ok &&
+        contentType.includes("application/pdf") &&
+        activeLeague === league &&
+        pdfButton.isConnected
+      ) {
+        pdfButton.style.display = "flex";
+      }
+    })
+    .catch(function() {
+      pdfButton.style.display = "none";
+    });
+
+  pdfButton.addEventListener("click", function() {
+    const downloadLink = document.createElement("a");
+    downloadLink.href = pdfUrl;
+    downloadLink.download = pdfFileName;
+    document.body.appendChild(downloadLink);
+    downloadLink.click();
+    downloadLink.remove();
+  });
+}
 // UNION - Linea ex aequo: solo smartphone in verticale
 const mobileTieStyle = document.createElement("style");
 
