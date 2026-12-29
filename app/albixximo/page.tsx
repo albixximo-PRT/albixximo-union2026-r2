@@ -7288,9 +7288,10 @@ const maxSourcePos = rowsWithPole.reduce(
   .map((pilot, index) => ({
     posGara: rowsWithPole.length + index + 1,
     sourcePosGara: maxSourcePos + index + 1,
-    pilota: pilot,
+        pilota: pilot,
     auto:
-  manualAutoOverrides[maxSourcePos + index + 1] ||
+      superfinalsCar ? "---" :
+      manualAutoOverrides[maxSourcePos + index + 1] ||
   Object.entries(championshipState.driverCars).find(
   ([savedPilot]) =>
     normalizeDriverNameForChampionship(savedPilot) ===
@@ -7308,7 +7309,8 @@ const maxSourcePos = rowsWithPole.reduce(
   return [...rowsWithPole, ...missingDnpRows]
 
 }, [
-  leagueDriverResolution.baseRows,
+    leagueDriverResolution.baseRows,
+  superfinalsCar,
   expectedLobbyDrivers,
   selectedLeague,
   manualAutoOverrides,
@@ -7678,7 +7680,10 @@ const driverCarMismatches = useMemo(() => {
   ""
 ).trim()
 
-    if (!pilot || !currentCar || !lockedCar) {
+if (superfinalsCar && ["ASS-I", "ASS-G"].includes(
+  tempoLikeGt7(row).trim().toUpperCase()
+)) return []    
+if (!pilot || !currentCar || !lockedCar) {
       return []
     }
 
@@ -19483,7 +19488,11 @@ function confirmSaveCurrentLeague() {
         ""
       ).trim()
 
-      return !pilot || !lockedCar || currentCar !== lockedCar
+      if (superfinalsCar && ["ASS-I", "ASS-G"].includes(
+  tempoLikeGt7(row).trim().toUpperCase()
+)) return false
+
+return !pilot || !lockedCar || currentCar !== lockedCar
     })
 
     if (invalidCars.length > 0) {
