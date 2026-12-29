@@ -279,6 +279,10 @@ type ChampionshipState = {
   finals?: UnionFinalsState
   finalsExpectedDrivers?: Partial<Record<ChampionshipLeagueKey, string[]>>
 
+  // SUPERFINALS: archivio indipendente da Gare 1–5 e FINALI.
+  superfinals?: UnionFinalsState
+  superfinalsExpectedDrivers?: Partial<Record<ChampionshipLeagueKey, string[]>>
+
   roundMovements: Partial<Record<number, RoundMovementState>>
   expectedDrivers: ExpectedDriversByLobby
   driverCars: Record<string, string>
@@ -4175,6 +4179,10 @@ const [definitiveRenderData, setDefinitiveRenderData] = useState<{
   
 const [currentRace, setCurrentRace] = useState<number>(1)
 const [unionFinalsMode, setUnionFinalsMode] = useState(false)
+const [unionSuperfinalsMode, setUnionSuperfinalsMode] = useState(false)
+const finalStageArchiveKey = unionSuperfinalsMode ? "superfinals" : "finals"
+const finalStageDriversKey = unionSuperfinalsMode ? "superfinalsExpectedDrivers" : "finalsExpectedDrivers"
+const finalStageLabel = unionSuperfinalsMode ? "SUPERFINALS" : "FINALE"
 
 
 
@@ -4187,8 +4195,10 @@ const [expectedLobbyDrivers, setExpectedLobbyDrivers] = useState<string[]>([])
 const [expectedLobbyDriversDraft, setExpectedLobbyDriversDraft] = useState("")
 
 const [championshipState, setChampionshipState] = useState<ChampionshipState>({
-  races: {},
+    races: {},
   finals: {},
+  superfinals: {},
+  superfinalsExpectedDrivers: {},
   roundMovements: {},
   expectedDrivers: {},
   driverCars: {},
@@ -4613,7 +4623,8 @@ useEffect(() => {
 
   try {
     const savedFinalsMode = window.localStorage.getItem(UNION_FINALS_MODE_STORAGE_KEY)
-setUnionFinalsMode(savedFinalsMode === "true")
+setUnionSuperfinalsMode(savedFinalsMode === "superfinals")
+setUnionFinalsMode(savedFinalsMode === "true" || savedFinalsMode === "superfinals")
     const rawRace = window.localStorage.getItem(UNION_CURRENT_RACE_STORAGE_KEY)
     const parsedRace = Number(rawRace)
     if (Number.isFinite(parsedRace) && parsedRace >= 1 && parsedRace <= 5) {
@@ -4637,6 +4648,8 @@ if (CHAMPIONSHIP_LEAGUES.includes(rawLeague as ChampionshipLeagueKey)) {
 
 setChampionshipState({
   races: restoredRaces,
+  superfinals: parsedState.superfinals || {},
+  superfinalsExpectedDrivers: parsedState.superfinalsExpectedDrivers || {},
   finals:
     parsedState.finals &&
     typeof parsedState.finals === "object" &&
@@ -4782,9 +4795,9 @@ useEffect(() => {
   if (typeof window === "undefined") return
   window.localStorage.setItem(
     UNION_FINALS_MODE_STORAGE_KEY,
-    String(unionFinalsMode)
+        unionSuperfinalsMode ? "superfinals" : String(unionFinalsMode)
   )
-}, [unionFinalsMode])
+}, [unionFinalsMode, unionSuperfinalsMode])
 
 useEffect(() => {
   if (typeof window === "undefined") return
@@ -4867,7 +4880,7 @@ useEffect(() => {
 useEffect(() => {
   // FINALI: area di lavoro indipendente dalle Gare 1–5.
   if (unionFinalsMode) {
-  const savedFinal = championshipState.finals?.[selectedLeague]
+  const savedFinal = championshipState[finalStageArchiveKey]?.[selectedLeague]
 
   if (savedFinal) {
     reopenSavedLeague(
@@ -4881,7 +4894,10 @@ useEffect(() => {
     clearCurrentWorkbench(false)
 
   const savedFinalDrivers =
-    championshipState.finalsExpectedDrivers?.[selectedLeague] || []
+    championshipState[finalStageDriversKey]?.[selectedLeague] ??
+    (unionSuperfinalsMode
+      ? UNION_SUPERFINALS_INITIAL[selectedLeague].map((driver) => driver.pilota)
+      : [])
 
   setExpectedLobbyDrivers(savedFinalDrivers)
   setExpectedLobbyDriversDraft(savedFinalDrivers.join("\n"))
@@ -4920,7 +4936,7 @@ setExpectedLobbyDriversDraft(savedExpectedDrivers.join("\n"))
   setWorkbenchDriverLeagueMap(cloneDriverLeagueMap(driverLeagueMap))
 }
   setUnknownDriverSelections({})
-}, [currentRace, selectedLeague, selectedLobby, unionFinalsMode])
+}, [currentRace, selectedLeague, selectedLobby, unionFinalsMode, unionSuperfinalsMode])
 
 function normalizeDriverNameForChampionship(value: string) {
   return String(value || "")
@@ -8528,13 +8544,13 @@ function getDefinitiveSavedLobbies(
 
 const savedLeagueInCurrentRace = useMemo(() => {
   if (unionFinalsMode) {
-    return !!championshipState.finals?.[selectedLeague]
+    return !!championshipState[finalStageArchiveKey]?.[selectedLeague]
   }
 
   return !!currentRaceSnapshot[selectedLeague]?.[selectedLobby]
 }, [
   unionFinalsMode,
-  championshipState.finals,
+  championshipState[finalStageArchiveKey],
   currentRaceSnapshot,
   selectedLeague,
   selectedLobby,
@@ -12904,7 +12920,7 @@ ${showSuperfinalsInExport && currentRace === 5 ? `
       </h2>
 
       <div style="font-size:14px;font-weight:800;color:#d8b4fe;letter-spacing:.6px;">
-        ELENCO PILOTI PROVVISORIO
+        RISULTATI UFFICIALI
       </div>
 
     </div>
@@ -13848,197 +13864,84 @@ const raceDgPanel = document.getElementById("raceDgPanel");
 
 let selectedRacePng = "${latestSavedRace}";
 
-// UNION SUPERFINALS - Elenchi piloti in ordine alfabetico
-const unionSuperfinals = ${JSON.stringify(
-  Object.fromEntries(
-    UNION_RANKS.map((league) => [
-      league,
-      sortUnionSuperfinalsDrivers(
-        UNION_SUPERFINALS_INITIAL[league]
-      ).map(({ team, pilota }) => ({
-        team,
-        pilota,
-      })),
-    ])
-  )
-)};
-
-// UNION SUPERFINALS - Visualizzazione piloti per lega
+// UNION SUPERFINALS - Risultati ufficiali PNG
 
 function renderUnionSuperfinals() {
   const tabsContainer = document.getElementById("unionSuperfinalsTabs");
   const viewer = document.getElementById("unionSuperfinalsViewer");
+  const panel = document.getElementById("unionSuperfinalsPanel");
 
-  if (!tabsContainer || !viewer) return;
+  if (!tabsContainer || !viewer || !panel) return;
 
   tabsContainer.innerHTML = "";
   viewer.innerHTML = "";
 
+  const leagues = [
+    "STAR",
+    "ELITE",
+    "PRO GOLD",
+    "PRO SILVER",
+    "PRO AMA",
+    "AMA"
+  ];
+
   function showSuperfinalsLeague(league) {
-    tabsContainer.querySelectorAll("button").forEach(function(btn) {
-            const active = btn.dataset.league === league;
+    const header = panel.querySelector(".union-provisional-brand")?.parentElement;
+    const backButton = panel.querySelector(".union-provisional-close");
 
-      btn.classList.toggle("active", active);
+    if (header) header.style.display = "none";
+    if (backButton) backButton.style.display = "none";
 
-      btn.style.background = active
-        ? "linear-gradient(135deg,#7e22ce,#a855f7,#6b21a8)"
-        : "linear-gradient(135deg,#2e1065,#581c87)";
-
-      btn.style.borderColor = active ? "#e9d5ff" : "#a855f7";
-
-      btn.style.boxShadow = active
-        ? "0 0 18px rgba(192,132,252,.65)"
-        : "0 0 12px rgba(168,85,247,.22)";
-    });
-
+    tabsContainer.style.display = "none";
     viewer.innerHTML = "";
 
-    const drivers = unionSuperfinals[league] || [];
+    const returnButton = document.createElement("button");
+    returnButton.type = "button";
+    returnButton.textContent = "TORNA ALLE SUPERFINALS";
+    returnButton.style.cssText =
+      "display:block;width:max-content;max-width:100%;" +
+      "margin:0 0 24px auto;padding:13px 28px;" +
+      "background:#2e1065;color:#fff;border:1px solid #a855f7;" +
+      "border-radius:12px;font-size:15px;font-weight:900;" +
+      "box-shadow:0 0 12px rgba(168,85,247,.30);cursor:pointer;";
 
-    const heading = document.createElement("div");
-    heading.style.cssText =
-      "display:flex;justify-content:space-between;align-items:center;" +
-      "gap:12px;flex-wrap:wrap;margin:22px 0 14px;";
-
-        const title = document.createElement("div");
-
-    title.style.cssText =
-      "display:flex;flex-direction:column;gap:7px;" +
-      "border-left:4px solid #a855f7;padding-left:14px;";
-
-    const racingTitle = document.createElement("div");
-    racingTitle.textContent = league + "  •  SUPERFINALS";
-
-    racingTitle.style.cssText =
-      "font-size:clamp(22px,2.5vw,36px);" +
-      "font-weight:1000;font-style:italic;" +
-      "letter-spacing:1.5px;line-height:1.2;" +
-      "background:linear-gradient(180deg,#ffffff 0%,#e9d5ff 35%,#a855f7 75%,#d8b4fe 100%);" +
-      "-webkit-background-clip:text;background-clip:text;" +
-      "-webkit-text-fill-color:transparent;" +
-      "filter:drop-shadow(0 0 9px rgba(168,85,247,.55));";
-
-    const subtitle = document.createElement("div");
-    subtitle.textContent = "Piloti in ordine alfabetico";
-
-    subtitle.style.cssText =
-      "font-size:13px;font-weight:700;" +
-      "letter-spacing:1px;color:#c4b5d8;";
-
-    title.appendChild(racingTitle);
-    title.appendChild(subtitle);
-
-    const count = document.createElement("div");
-    count.textContent = drivers.length + " / 14 PILOTI";
-    count.style.cssText =
-      "font-size:12px;font-weight:900;letter-spacing:1px;" +
-      "color:#d8b4fe;border:1px solid rgba(192,132,252,.4);" +
-      "border-radius:999px;padding:8px 14px;" +
-      "background:rgba(192,132,252,.07);";
-
-    heading.appendChild(title);
-    heading.appendChild(count);
-    viewer.appendChild(heading);
-
-    const table = document.createElement("table");
-    table.style.cssText =
-      "width:100%;table-layout:fixed;border-collapse:collapse;" +
-      "color:white;font-size:13px;";
-
-    const thead = document.createElement("thead");
-    const header = document.createElement("tr");
-
-    const labels = ["N.", "TEAM", "PILOTA"];
-    const widths = ["10%", "25%", "65%"];
-
-    labels.forEach(function(label, index) {
-      const th = document.createElement("th");
-      th.textContent = label;
-      th.style.cssText =
-        "width:" + widths[index] + ";" +
-        "padding:14px 7px;border-bottom:2px solid #a855f7;" +
-        "text-align:left;font-size:12px;" +
-        "letter-spacing:.7px;color:#e9d5ff;";
-
-      header.appendChild(th);
+    returnButton.addEventListener("click", function() {
+      viewer.innerHTML = "";
+      if (header) header.style.display = "flex";
+      if (backButton) backButton.style.display = "block";
+      tabsContainer.style.display = "";
     });
 
-    thead.appendChild(header);
-    table.appendChild(thead);
+    viewer.appendChild(returnButton);
 
-    const tbody = document.createElement("tbody");
+    const img = document.createElement("img");
+    img.alt = "Superfinals " + league;
+    img.src = "/Gare/Superfinals/" + league.replace(/ /g, "-") + ".png";
 
-    drivers.forEach(function(driver, index) {
-      const row = document.createElement("tr");
+    img.style.cssText =
+      "display:block;width:100%;max-width:1400px;height:auto;" +
+      "margin:0 auto 24px;border-radius:12px;";
 
-      row.style.cssText =
-        "border-bottom:1px solid rgba(192,132,252,.20);" +
-        "background:" + (index % 2 === 0
-          ? "rgba(255,255,255,.025);"
-          : "transparent;");
+    img.onerror = function() {
+      img.remove();
 
-      const numberCell = document.createElement("td");
-      numberCell.style.cssText = "padding:12px 7px;";
+      const message = document.createElement("div");
+      message.textContent =
+        "Risultati non ancora disponibili per " + league;
 
-      const numberBadge = document.createElement("span");
-      numberBadge.textContent = String(index + 1);
-      numberBadge.style.cssText =
-        "display:inline-flex;align-items:center;justify-content:center;" +
-        "min-width:43px;height:33px;padding:0 5px;" +
-        "box-sizing:border-box;border-radius:9px;" +
-        "font-weight:900;font-size:16px;" +
-        "font-family:ui-monospace,Consolas,monospace;" +
-        "background:rgba(255,255,255,.045);" +
-        "color:#f4f6ff;border:1px solid rgba(255,255,255,.22);";
+      message.style.cssText =
+        "text-align:center;padding:50px 20px;font-size:20px;color:#d8b4fe;";
 
-      numberCell.appendChild(numberBadge);
+      viewer.appendChild(message);
+    };
 
-      const teamCell = document.createElement("td");
-      teamCell.style.cssText = "padding:12px 7px;";
-
-      const teamBadge = document.createElement("span");
-      teamBadge.textContent = driver.team;
-      teamBadge.style.cssText =
-        "display:inline-flex;align-items:center;justify-content:center;" +
-        "padding:7px 12px;border-radius:9px;" +
-        "font-size:13px;font-weight:900;" +
-        "color:#e9d5ff;background:rgba(168,85,247,.12);" +
-        "border:1px solid rgba(192,132,252,.35);";
-
-      teamCell.appendChild(teamBadge);
-
-      const pilotCell = document.createElement("td");
-      pilotCell.textContent = driver.pilota;
-      pilotCell.style.cssText =
-        "padding:12px 7px;font-size:16px;font-weight:800;" +
-        "color:#ffffff;overflow-wrap:anywhere;";
-
-      row.appendChild(numberCell);
-      row.appendChild(teamCell);
-      row.appendChild(pilotCell);
-
-      tbody.appendChild(row);
-    });
-
-    table.appendChild(tbody);
-    viewer.appendChild(table);
-
-    if (!drivers.length) {
-      const empty = document.createElement("div");
-      empty.textContent = "ELENCO PILOTI IN ATTESA DI DEFINIZIONE";
-      empty.style.cssText =
-        "padding:40px 12px;text-align:center;" +
-        "font-weight:800;letter-spacing:1px;color:#d8b4fe;";
-
-      viewer.appendChild(empty);
-    }
+    viewer.appendChild(img);
   }
 
-  Object.keys(unionSuperfinals).forEach(function(league) {
-        const button = document.createElement("button");
+  leagues.forEach(function(league) {
+    const button = document.createElement("button");
     button.type = "button";
     button.className = "tab-btn saved preloaded";
-    button.dataset.league = league;
     button.textContent = league;
 
     button.style.cssText =
@@ -14053,8 +13956,6 @@ function renderUnionSuperfinals() {
 
     tabsContainer.appendChild(button);
   });
-
-  showSuperfinalsLeague("STAR");
 }
 
 // UNION FINALI - Visualizzazione dei 14 finalisti per lega
@@ -16324,7 +16225,7 @@ setExportTextsDraft({
     type === "championship-html"
       ? `UNION 2026 - ROUND 2 | ${selectedLeague}`
       : unionFinalsMode
-        ? `UNION 2026 - ROUND 2 | FINALE ${selectedLeague}`
+        ? `UNION 2026 - ROUND 2 | ${finalStageLabel} ${selectedLeague}`
         : `UNION 2026 - ROUND 2 | LEGA ${selectedLeague}`,
   sideLabel:
     type === "championship-html"
@@ -16332,7 +16233,7 @@ setExportTextsDraft({
         ? `STANDINGS • GARA ${latestRaceWithResults}`
         : "ELENCO PILOTI"
       : unionFinalsMode
-        ? "Barcelona GP"
+        ? (unionSuperfinalsMode ? "" : "Barcelona GP")
         : circuitByRace[currentRace] || exportTexts.sideLabel,
 })
 
@@ -16396,7 +16297,7 @@ function prepareManualLobbyImport() {
             if (
       data.unionMeta.lega !== selectedLeague ||
       (unionFinalsMode
-        ? !["FINALE"].includes(
+        ? ![finalStageLabel].includes(
     String(data.unionMeta.gara).trim().toUpperCase()
   )
         : Number(data.unionMeta.gara) !== currentRace ||
@@ -16487,7 +16388,12 @@ function handleGenerateExtractionClick() {
   run(selectedLeague)
 }  
 
-async function run(targetLeague?: ChampionshipLeagueKey) {
+const ocrRaceNumber = unionFinalsMode ? 0 : currentRace
+
+async function run(
+  targetLeague?: ChampionshipLeagueKey,
+  currentRace = ocrRaceNumber
+) {
   setLoading(true)
   setError("")
   setCsv("")
@@ -18693,6 +18599,8 @@ const importedRaces =
 
 setChampionshipState({
   races: importedRaces,
+  superfinals: importedChampionshipState.superfinals || {},
+  superfinalsExpectedDrivers: importedChampionshipState.superfinalsExpectedDrivers || {},
   finals:
     importedChampionshipState?.finals &&
     typeof importedChampionshipState.finals === "object" &&
@@ -18868,7 +18776,7 @@ function hasUnsavedLobbyChanges() {
 
   // FINALI: confronta esclusivamente l'archivio dedicato.
 const saved = unionFinalsMode
-  ? championshipState.finals?.[selectedLeague]
+  ? championshipState[finalStageArchiveKey]?.[selectedLeague]
   : currentRaceSnapshot[selectedLeague]?.[selectedLobby]
 
 if (!saved) return true
@@ -19248,8 +19156,8 @@ function saveExpectedLobbyDrivers() {
 
     setChampionshipState((prev) => ({
       ...prev,
-      finalsExpectedDrivers: {
-        ...prev.finalsExpectedDrivers,
+      [finalStageDriversKey]: {
+        ...prev[finalStageDriversKey],
         [selectedLeague]: uniqueDrivers,
       },
     }))
@@ -19283,14 +19191,14 @@ function resetExpectedLobbyDrivers() {
 
     setChampionshipState((prev) => {
       const nextFinalsExpectedDrivers = {
-        ...prev.finalsExpectedDrivers,
+        ...prev[finalStageDriversKey],
       }
 
       delete nextFinalsExpectedDrivers[selectedLeague]
 
       return {
         ...prev,
-        finalsExpectedDrivers: nextFinalsExpectedDrivers,
+        [finalStageDriversKey]: nextFinalsExpectedDrivers,
       }
     })
 
@@ -19478,7 +19386,7 @@ const expelledDrivers = (unionFinalsMode ? [] : finalRows).filter((row) => {
   }
 
   const mode = unionFinalsMode
-  ? championshipState.finals?.[selectedLeague]
+  ? championshipState[finalStageArchiveKey]?.[selectedLeague]
     ? "overwrite"
     : "save"
   : savedLeagueInCurrentRace
@@ -19586,7 +19494,7 @@ raceNumber: unionFinalsMode ? 0 : currentRace,
   finalRows,
   unionMeta: unionFinalsMode
     ? {
-        gara: "FINALE",
+        gara: finalStageLabel,
         lobby: "",
         lega: saveLeagueKey,
       }
@@ -19608,7 +19516,7 @@ absenceOverrides,
 verifiedAbsences,
 
 manualDsqOverrides,
-manualGaraOverride: unionFinalsMode ? "FINALE" : manualGaraOverride,
+manualGaraOverride: unionFinalsMode ? finalStageLabel : manualGaraOverride,
 manualLegaOverride,
 
     manualPilotOverrides,
@@ -19624,8 +19532,8 @@ manualLegaOverride,
   if (unionFinalsMode) {
     setChampionshipState((prev) => ({
       ...prev,
-      finals: {
-        ...(prev.finals || {}),
+            [finalStageArchiveKey]: {
+        ...(prev[finalStageArchiveKey] || {}),
         [saveLeagueKey]: snapshot,
       },
     }))
@@ -19708,8 +19616,8 @@ setManualLegaOverride(
 )
 
   setManualGaraOverride(
-    finalsSnapshot
-      ? "FINALE"
+        finalsSnapshot
+      ? finalStageLabel
       : snapshot.manualGaraOverride || String(snapshot.raceNumber || currentRace)
   )
 
@@ -19739,7 +19647,7 @@ setQualiRows(
 
     setUnionMeta(
     finalsSnapshot
-      ? { gara: "FINALE", lobby: "", lega: league }
+      ? { gara: finalStageLabel, lobby: "", lega: league }
       : snapshot.unionMeta && typeof snapshot.unionMeta === "object"
         ? {
             gara: snapshot.unionMeta.gara || "",
@@ -19771,7 +19679,7 @@ setManualDsqOverrides(snapshot.manualDsqOverrides || {})
 
     const restoredExpectedDrivers =
     finalsSnapshot
-      ? championshipState.finalsExpectedDrivers?.[league] ??
+      ? championshipState[finalStageDriversKey]?.[league] ??
         (Array.isArray(snapshot.expectedDrivers) ? snapshot.expectedDrivers : [])
       : Array.isArray(snapshot.expectedDrivers)
         ? snapshot.expectedDrivers
@@ -19793,13 +19701,13 @@ setManualDsqOverrides(snapshot.manualDsqOverrides || {})
 function resetCurrentLeagueInRace() {
   if (unionFinalsMode) {
     setChampionshipState((prev) => {
-      const nextFinals = { ...(prev.finals || {}) }
+      const nextFinals = { ...(prev[finalStageArchiveKey] || {}) }
 
       delete nextFinals[selectedLeague]
 
       return {
         ...prev,
-        finals: nextFinals,
+        [finalStageArchiveKey]: nextFinals,
       }
     })
 
@@ -23382,14 +23290,16 @@ e il numero di piloti inizialmente iscritti al Round2 Union 2026.
 
     <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
   <select
-    value={unionFinalsMode ? "finals" : String(currentRace)}
+    value={unionSuperfinalsMode ? "superfinals" : unionFinalsMode ? "finals" : String(currentRace)}
     onChange={(e) => {
   const value = e.target.value
-  const nextFinalsMode = value === "finals"
+  const nextSuperfinalsMode = value === "superfinals"
+const nextFinalsMode = value === "finals" || nextSuperfinalsMode
   const nextRace = nextFinalsMode ? currentRace : Number(value)
 
   if (
-    nextFinalsMode === unionFinalsMode &&
+    nextSuperfinalsMode === unionSuperfinalsMode &&
+nextFinalsMode === unionFinalsMode &&
     nextRace === currentRace
   ) return
 
@@ -23404,7 +23314,8 @@ e il numero di piloti inizialmente iscritti al Round2 Union 2026.
     )
   ) return
 
-  setUnionFinalsMode(nextFinalsMode)
+  setUnionSuperfinalsMode(nextSuperfinalsMode)
+setUnionFinalsMode(nextFinalsMode)
 
   if (!nextFinalsMode) {
     setCurrentRace(nextRace)
@@ -23437,8 +23348,11 @@ e il numero di piloti inizialmente iscritti al Round2 Union 2026.
         {race.label}
       </option>
         ))}
-    <option value="finals" style={{ background: "#11151d", color: "white" }}>
+        <option value="finals" style={{ background: "#11151d", color: "white" }}>
       FINALE
+    </option>
+    <option value="superfinals" style={{ background: "#11151d", color: "#c084fc" }}>
+      SUPERFINALS
     </option>
   </select>
 </div>
@@ -23840,12 +23754,12 @@ e il numero di piloti inizialmente iscritti al Round2 Union 2026.
   >
     <div style={{ fontSize: 12, opacity: 0.82, fontWeight: 900, textTransform: "uppercase" }}>
       
-Lega selezionata • {unionFinalsMode ? "FINALI Round2 Union 2026" : `Gara ${currentRace}`}
+Lega selezionata • {unionSuperfinalsMode ? "SUPERFINALS Round2 Union 2026" : unionFinalsMode ? "FINALI Round2 Union 2026" : `Gara ${currentRace}`}
 
     </div>
 
     <div style={{ fontSize: 12, opacity: 0.72 }}>
-  {savedLeagueStatus[selectedLeague]
+  {(unionFinalsMode ? savedLeagueInCurrentRace : savedLeagueStatus[selectedLeague])
     ? `${selectedLeague} completato`
     : `${selectedLeague} non completato`}
 </div>
@@ -23863,7 +23777,7 @@ Lega selezionata • {unionFinalsMode ? "FINALI Round2 Union 2026" : `Gara ${cur
       {CHAMPIONSHIP_LEAGUES.map((league) => {
   const isActive = selectedLeague === league
     const isSaved = unionFinalsMode
-    ? !!championshipState.finals?.[league]
+    ? !!championshipState[finalStageArchiveKey]?.[league]
     : savedLeagueStatus[league]
 
     const leagueLobbies = unionFinalsMode
@@ -24721,6 +24635,7 @@ background: isIncompleteLobby
 
 {showTable && finalRows.length > 0 && (
   <ResultsTable
+    hidePoints={unionSuperfinalsMode}
     previewRows={finalRowsWithDnp}
     bestRaceLap={bestRaceLap}
     unionMeta={{ ...unionMeta, gara: normalizedGaraForOutput, lega: effectiveLega }}
@@ -28531,7 +28446,7 @@ const unresolved =
       }
 
       if (unionFinalsMode) {
-        if (String(meta.gara).trim().toUpperCase() !== "FINALE") {
+        if (String(meta.gara).trim().toUpperCase() !== finalStageLabel) {
           throw new Error("Il JSON deve essere relativo alla FINALE.")
         }
       } else if (Number(meta.gara) !== currentRace) {
