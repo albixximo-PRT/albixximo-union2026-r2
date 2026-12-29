@@ -95,6 +95,15 @@ type UnionSuperfinalsRoster = Record<
   UnionSuperfinalsDriver[]
 >
 
+const UNION_SUPERFINALS_CARS: Record<ChampionshipLeagueKey, string> = {
+  STAR: "M Hybrid V8 '25",
+  ELITE: "Bugatti VGT (Gr.1)",
+  "PRO GOLD": "NSX GT500 '08",
+  "PRO SILVER": "GT-R GT500 '08",
+  "PRO AMA": "GR Supra Racing Concept '18",
+  AMA: "NSX Gr.3",
+}
+
 const UNION_SUPERFINALS_INITIAL: UnionSuperfinalsRoster = {
   STAR: [
     { team: "GTID", pilota: "A.D’Alba" },
@@ -4187,6 +4196,9 @@ const finalStageLabel = unionSuperfinalsMode ? "SUPERFINALS" : "FINALE"
 
 
 const [selectedLeague, setSelectedLeague] = useState<ChampionshipLeagueKey>("ELITE")
+const superfinalsCar = unionSuperfinalsMode
+  ? UNION_SUPERFINALS_CARS[selectedLeague]
+  : null
 const [selectedLobby, setSelectedLobby] = useState<string>(
   UNION_LOBBIES_BY_RANK.ELITE[0]
 )
@@ -4577,6 +4589,7 @@ const effectiveLega = useMemo(() => {
 }, [manualLegaOverride, unionMeta.lega])
 
 const normalizedGaraForOutput = useMemo(() => {
+  if (unionSuperfinalsMode) return "SUPERFINALS"
   if (unionFinalsMode) return "6"
 
   const raw = String(effectiveGara || "").trim()
@@ -4586,7 +4599,7 @@ const normalizedGaraForOutput = useMemo(() => {
   if (raw === "18") return "-"
 
   return raw
-}, [effectiveGara, unionFinalsMode])
+}, [effectiveGara, unionFinalsMode, unionSuperfinalsMode])
 
   useEffect(() => {
   const style = document.createElement("style")
@@ -7111,6 +7124,7 @@ const rawAutoValue = String(r.auto ?? "").trim()
 const bestCarMatch = findBestUnionCarMatch(rawAutoValue)
 
 const resolvedAuto =
+  superfinalsCar ||
   manualAutoValue ||
   (bestCarMatch?.isSafeAutoMatch
     ? bestCarMatch.officialName
@@ -7207,6 +7221,7 @@ migliorGiroGara:
 }, [
   previewRows,
   qualiRows,
+  superfinalsCar,
   manualPilotOverrides,
   manualAutoOverrides,
   manualDistaccoOverrides,
@@ -7657,7 +7672,7 @@ const driverCarMismatches = useMemo(() => {
   return finalRows.flatMap((row) => {
     const pilot = String(row.pilota || "").trim()
     const currentCar = String(row.auto || "").trim()
-    const lockedCar = String(
+    const lockedCar = superfinalsCar || String(
   championshipState.driverCars[normalizeDriverLookupName(pilot)] ||
   championshipState.driverCars[pilot] ||
   ""
@@ -7679,7 +7694,7 @@ const driverCarMismatches = useMemo(() => {
       },
     ]
   })
-}, [finalRows, championshipState.driverCars])
+}, [finalRows, championshipState.driverCars, superfinalsCar])
   
   const matchSummary = useMemo<PrtMatchSummary>(() => {
   if (finalRows.length === 0) {
@@ -7750,7 +7765,9 @@ const hasUnresolvedAuto = finalRows.some((r) => {
 
   return (
     !value ||
-    !UNION_GR2_CARS.some((car) => car === value)
+    (superfinalsCar
+  ? value !== superfinalsCar
+  : !UNION_GR2_CARS.some((car) => car === value))
   )
 })
 
@@ -7883,7 +7900,7 @@ if (hasUnresolvedAuto) {
     fields,
     notes,
   }
-}, [finalRows, unionMeta, unionMode, effectiveGara, effectiveLega])
+}, [finalRows, unionMeta, unionMode, effectiveGara, effectiveLega, superfinalsCar])
 
   const dgTableRows = useMemo<DisplayRow[]>(() => {
     if (!shouldSyncDgTableWithManualEdits) {
@@ -16233,7 +16250,7 @@ setExportTextsDraft({
         ? `STANDINGS • GARA ${latestRaceWithResults}`
         : "ELENCO PILOTI"
       : unionFinalsMode
-        ? (unionSuperfinalsMode ? "" : "Barcelona GP")
+        ? (unionSuperfinalsMode ? "Fuji International Speedway - Short" : "Barcelona GP")
         : circuitByRace[currentRace] || exportTexts.sideLabel,
 })
 
@@ -16942,14 +16959,26 @@ for (const [rawAliasKey, officialName] of Object.entries(aliasMapForLeague)) {
 }
 
 setRows(
-  isA24Race3ProGold
+  superfinalsCar
+    ? rowsWithAliases.map((row) => ({
+        ...row,
+        auto: superfinalsCar,
+      }))
+    : isA24Race3ProGold
     ? rowsWithAliases.map((row) => ({
         ...row,
         pilota: correctPilotA24(row.pilota),
       }))
     : rowsWithAliases
 )
-setQualiRows(extractedQualiRows)
+setQualiRows(
+  superfinalsCar
+    ? extractedQualiRows.map((row) => ({
+        ...row,
+        auto: superfinalsCar,
+      }))
+    : extractedQualiRows
+)
 
       if (effectiveImportLeague) {
         setSelectedLeague(effectiveImportLeague)
@@ -19336,7 +19365,9 @@ const expelledDrivers = (unionFinalsMode ? [] : finalRows).filter((row) => {
 
     const auto = String(row.auto || "").trim()
 
-    return !UNION_GR2_CARS.some(
+    return superfinalsCar
+  ? auto !== superfinalsCar
+  : !UNION_GR2_CARS.some(
       (officialCar) => officialCar === auto
     )
   })
@@ -19354,7 +19385,7 @@ const expelledDrivers = (unionFinalsMode ? [] : finalRows).filter((row) => {
 
       if (!pilot) continue
 
-      const lockedCar = String(
+      const lockedCar = superfinalsCar || String(
         championshipState.driverCars[normalizeDriverLookupName(pilot)] ||
         championshipState.driverCars[pilot] ||
         ""
@@ -19446,7 +19477,7 @@ function confirmSaveCurrentLeague() {
     const invalidCars = finalRows.filter((row) => {
       const pilot = String(row.pilota || "").trim()
       const currentCar = String(row.auto || "").trim()
-      const lockedCar = String(
+      const lockedCar = superfinalsCar || String(
         championshipState.driverCars[normalizeDriverLookupName(pilot)] ||
         championshipState.driverCars[pilot] ||
         ""
