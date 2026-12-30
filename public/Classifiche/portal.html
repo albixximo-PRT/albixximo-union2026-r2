@@ -2918,7 +2918,7 @@ animation: unionSplashTrackIn 0.25s ease 1s forwards;
       </h2>
 
       <div style="font-size:14px;font-weight:800;color:#d8b4fe;letter-spacing:.6px;">
-        ELENCO PILOTI PROVVISORIO
+        RISULTATI UFFICIALI
       </div>
 
     </div>
@@ -9812,185 +9812,84 @@ const raceDgPanel = document.getElementById("raceDgPanel");
 
 let selectedRacePng = "5";
 
-// UNION SUPERFINALS - Elenchi piloti in ordine alfabetico
-const unionSuperfinals = {"STAR":[{"team":"GTID","pilota":"A.D’Alba"},{"team":"ARC","pilota":"ARC-VintageAR"},{"team":"RSR","pilota":"C.Zuccaro"},{"team":"DCT","pilota":"DCT-Ziototoooo"},{"team":"EVO","pilota":"EVO_lama85"},{"team":"PRT","pilota":"FittipaldiBalex6"},{"team":"GTRC","pilota":"GTRC_Emilios98"},{"team":"GTRC","pilota":"GTRC-MIKY"},{"team":"GTV","pilota":"InuyashaGodYokai"},{"team":"PBC","pilota":"M. Pennisi"},{"team":"PRT","pilota":"PRT_Lee Boon"},{"team":"PRT","pilota":"PRT_Perdinci"},{"team":"PRT","pilota":"S.Mancabelli"},{"team":"PRT","pilota":"ValMar"}],"ELITE":[{"team":"RSR","pilota":"C.Leclecca"},{"team":"MFC","pilota":"castoshi"},{"team":"PRT","pilota":"FrRoGaMeR"},{"team":"GTID","pilota":"G.Altin"},{"team":"GTID","pilota":"GTIDsacco72"},{"team":"GTRC","pilota":"GTRC- TROTOTEK"},{"team":"PRT","pilota":"H7-25 YT"},{"team":"BCSC","pilota":"ITA_SOLID_SNAKE"},{"team":"CBR","pilota":"M. Busato"},{"team":"RCE","pilota":"RCE_DarkneSS"},{"team":"RCE","pilota":"RCE_Seccoide87"},{"team":"SMI","pilota":"SMI-Lellobello"},{"team":"PRT","pilota":"Sulimanov"},{"team":"PRT","pilota":"VeGe"}],"PRO GOLD":[{"team":"CBR","pilota":"CBR_Mava"},{"team":"CBR","pilota":"CBR_Paolucci"},{"team":"CBR","pilota":"CBR_Samu12"},{"team":"RRT","pilota":"Cristian"},{"team":"PRT","pilota":"Ferro77"},{"team":"PRT","pilota":"Focuss"},{"team":"PRT","pilota":"G. Bozzo"},{"team":"GTID","pilota":"GTID_Ale #77"},{"team":"RSR","pilota":"Mat-bull11"},{"team":"RRT","pilota":"Pazzatu"},{"team":"RCE","pilota":"RCE_Leobustv"},{"team":"RCE","pilota":"RCE_Patrick85"},{"team":"RMT","pilota":"RMT-Axel K"},{"team":"PRT","pilota":"Zak"}],"PRO SILVER":[{"team":"OES","pilota":"Alex"},{"team":"CBR","pilota":"CBR_BAFFOKILLER_"},{"team":"SRT","pilota":"Dome98"},{"team":"GTID","pilota":"GTID-Vinc3Clerc"},{"team":"GTRC","pilota":"GTRC-Checco"},{"team":"SRT","pilota":"Lok"},{"team":"CBR","pilota":"M.Gatti"},{"team":"OES","pilota":"Pinpinella95"},{"team":"RCE","pilota":"RCE_fabryct90"},{"team":"CBR","pilota":"Sintoh87"},{"team":"SMI","pilota":"SMI_DENI_BURIDA"},{"team":"SMI","pilota":"SMI_Gas89"},{"team":"SMI","pilota":"SMI_Maximuccio73"},{"team":"TLM","pilota":"TLM_Jet-morello"}],"PRO AMA":[{"team":"ARC","pilota":"ARC-TheHammer44"},{"team":"CBR","pilota":"CBR_Clesh555"},{"team":"RMT","pilota":"Fabrifox99"},{"team":"FMC","pilota":"Fmc_Fulminato199"},{"team":"RMT","pilota":"LID_Nelloz"},{"team":"PRT","pilota":"Mastro"},{"team":"RMT","pilota":"Micius"},{"team":"MMS","pilota":"MMS_DpGurney78"},{"team":"RRT","pilota":"RRT_SNERZZZ"},{"team":"SCGT","pilota":"SCGT Basilio"},{"team":"CBR","pilota":"Simoneval8"},{"team":"SMI","pilota":"SMI_Jackengi"},{"team":"GTID","pilota":"Xelavr6"},{"team":"SRT","pilota":"Zagaracing"}],"AMA":[{"team":"CBR","pilota":"CBR_FELIX"},{"team":"DCT","pilota":"DCT_R.Leta"},{"team":"SCGT","pilota":"domydero"},{"team":"SCGT","pilota":"Gass95"},{"team":"GTV","pilota":"GTSCode"},{"team":"GTID","pilota":"Ice_Fire"},{"team":"PRT","pilota":"Luca R72"},{"team":"FFM","pilota":"R.Napoletano"},{"team":"RRT","pilota":"RRT_muso_2692_gt"},{"team":"SCGT","pilota":"S.Buccheri"},{"team":"PRT","pilota":"Simoppr"},{"team":"PRT","pilota":"Step87"},{"team":"ARC","pilota":"TRT-Bingo"},{"team":"SRT","pilota":"Yanuzzo_44"}]};
-
-// UNION SUPERFINALS - Visualizzazione piloti per lega
+// UNION SUPERFINALS - Risultati ufficiali PNG
 
 function renderUnionSuperfinals() {
   const tabsContainer = document.getElementById("unionSuperfinalsTabs");
   const viewer = document.getElementById("unionSuperfinalsViewer");
+  const panel = document.getElementById("unionSuperfinalsPanel");
 
-  if (!tabsContainer || !viewer) return;
+  if (!tabsContainer || !viewer || !panel) return;
 
   tabsContainer.innerHTML = "";
   viewer.innerHTML = "";
 
+  const leagues = [
+    "STAR",
+    "ELITE",
+    "PRO GOLD",
+    "PRO SILVER",
+    "PRO AMA",
+    "AMA"
+  ];
+
   function showSuperfinalsLeague(league) {
-    tabsContainer.querySelectorAll("button").forEach(function(btn) {
-            const active = btn.dataset.league === league;
+    const header = panel.querySelector(".union-provisional-brand")?.parentElement;
+    const backButton = panel.querySelector(".union-provisional-close");
 
-      btn.classList.toggle("active", active);
+    if (header) header.style.display = "none";
+    if (backButton) backButton.style.display = "none";
 
-      btn.style.background = active
-        ? "linear-gradient(135deg,#7e22ce,#a855f7,#6b21a8)"
-        : "linear-gradient(135deg,#2e1065,#581c87)";
-
-      btn.style.borderColor = active ? "#e9d5ff" : "#a855f7";
-
-      btn.style.boxShadow = active
-        ? "0 0 18px rgba(192,132,252,.65)"
-        : "0 0 12px rgba(168,85,247,.22)";
-    });
-
+    tabsContainer.style.display = "none";
     viewer.innerHTML = "";
 
-    const drivers = unionSuperfinals[league] || [];
+    const returnButton = document.createElement("button");
+    returnButton.type = "button";
+    returnButton.textContent = "TORNA ALLE SUPERFINALS";
+    returnButton.style.cssText =
+      "display:block;width:max-content;max-width:100%;" +
+      "margin:0 0 24px auto;padding:13px 28px;" +
+      "background:#2e1065;color:#fff;border:1px solid #a855f7;" +
+      "border-radius:12px;font-size:15px;font-weight:900;" +
+      "box-shadow:0 0 12px rgba(168,85,247,.30);cursor:pointer;";
 
-    const heading = document.createElement("div");
-    heading.style.cssText =
-      "display:flex;justify-content:space-between;align-items:center;" +
-      "gap:12px;flex-wrap:wrap;margin:22px 0 14px;";
-
-        const title = document.createElement("div");
-
-    title.style.cssText =
-      "display:flex;flex-direction:column;gap:7px;" +
-      "border-left:4px solid #a855f7;padding-left:14px;";
-
-    const racingTitle = document.createElement("div");
-    racingTitle.textContent = league + "  •  SUPERFINALS";
-
-    racingTitle.style.cssText =
-      "font-size:clamp(22px,2.5vw,36px);" +
-      "font-weight:1000;font-style:italic;" +
-      "letter-spacing:1.5px;line-height:1.2;" +
-      "background:linear-gradient(180deg,#ffffff 0%,#e9d5ff 35%,#a855f7 75%,#d8b4fe 100%);" +
-      "-webkit-background-clip:text;background-clip:text;" +
-      "-webkit-text-fill-color:transparent;" +
-      "filter:drop-shadow(0 0 9px rgba(168,85,247,.55));";
-
-    const subtitle = document.createElement("div");
-    subtitle.textContent = "Piloti in ordine alfabetico";
-
-    subtitle.style.cssText =
-      "font-size:13px;font-weight:700;" +
-      "letter-spacing:1px;color:#c4b5d8;";
-
-    title.appendChild(racingTitle);
-    title.appendChild(subtitle);
-
-    const count = document.createElement("div");
-    count.textContent = drivers.length + " / 14 PILOTI";
-    count.style.cssText =
-      "font-size:12px;font-weight:900;letter-spacing:1px;" +
-      "color:#d8b4fe;border:1px solid rgba(192,132,252,.4);" +
-      "border-radius:999px;padding:8px 14px;" +
-      "background:rgba(192,132,252,.07);";
-
-    heading.appendChild(title);
-    heading.appendChild(count);
-    viewer.appendChild(heading);
-
-    const table = document.createElement("table");
-    table.style.cssText =
-      "width:100%;table-layout:fixed;border-collapse:collapse;" +
-      "color:white;font-size:13px;";
-
-    const thead = document.createElement("thead");
-    const header = document.createElement("tr");
-
-    const labels = ["N.", "TEAM", "PILOTA"];
-    const widths = ["10%", "25%", "65%"];
-
-    labels.forEach(function(label, index) {
-      const th = document.createElement("th");
-      th.textContent = label;
-      th.style.cssText =
-        "width:" + widths[index] + ";" +
-        "padding:14px 7px;border-bottom:2px solid #a855f7;" +
-        "text-align:left;font-size:12px;" +
-        "letter-spacing:.7px;color:#e9d5ff;";
-
-      header.appendChild(th);
+    returnButton.addEventListener("click", function() {
+      viewer.innerHTML = "";
+      if (header) header.style.display = "flex";
+      if (backButton) backButton.style.display = "block";
+      tabsContainer.style.display = "";
     });
 
-    thead.appendChild(header);
-    table.appendChild(thead);
+    viewer.appendChild(returnButton);
 
-    const tbody = document.createElement("tbody");
+    const img = document.createElement("img");
+    img.alt = "Superfinals " + league;
+    img.src = "/Gare/Superfinals/" + league.replace(/ /g, "-") + ".png";
 
-    drivers.forEach(function(driver, index) {
-      const row = document.createElement("tr");
+    img.style.cssText =
+      "display:block;width:100%;max-width:1400px;height:auto;" +
+      "margin:0 auto 24px;border-radius:12px;";
 
-      row.style.cssText =
-        "border-bottom:1px solid rgba(192,132,252,.20);" +
-        "background:" + (index % 2 === 0
-          ? "rgba(255,255,255,.025);"
-          : "transparent;");
+    img.onerror = function() {
+      img.remove();
 
-      const numberCell = document.createElement("td");
-      numberCell.style.cssText = "padding:12px 7px;";
+      const message = document.createElement("div");
+      message.textContent =
+        "Risultati non ancora disponibili per " + league;
 
-      const numberBadge = document.createElement("span");
-      numberBadge.textContent = String(index + 1);
-      numberBadge.style.cssText =
-        "display:inline-flex;align-items:center;justify-content:center;" +
-        "min-width:43px;height:33px;padding:0 5px;" +
-        "box-sizing:border-box;border-radius:9px;" +
-        "font-weight:900;font-size:16px;" +
-        "font-family:ui-monospace,Consolas,monospace;" +
-        "background:rgba(255,255,255,.045);" +
-        "color:#f4f6ff;border:1px solid rgba(255,255,255,.22);";
+      message.style.cssText =
+        "text-align:center;padding:50px 20px;font-size:20px;color:#d8b4fe;";
 
-      numberCell.appendChild(numberBadge);
+      viewer.appendChild(message);
+    };
 
-      const teamCell = document.createElement("td");
-      teamCell.style.cssText = "padding:12px 7px;";
-
-      const teamBadge = document.createElement("span");
-      teamBadge.textContent = driver.team;
-      teamBadge.style.cssText =
-        "display:inline-flex;align-items:center;justify-content:center;" +
-        "padding:7px 12px;border-radius:9px;" +
-        "font-size:13px;font-weight:900;" +
-        "color:#e9d5ff;background:rgba(168,85,247,.12);" +
-        "border:1px solid rgba(192,132,252,.35);";
-
-      teamCell.appendChild(teamBadge);
-
-      const pilotCell = document.createElement("td");
-      pilotCell.textContent = driver.pilota;
-      pilotCell.style.cssText =
-        "padding:12px 7px;font-size:16px;font-weight:800;" +
-        "color:#ffffff;overflow-wrap:anywhere;";
-
-      row.appendChild(numberCell);
-      row.appendChild(teamCell);
-      row.appendChild(pilotCell);
-
-      tbody.appendChild(row);
-    });
-
-    table.appendChild(tbody);
-    viewer.appendChild(table);
-
-    if (!drivers.length) {
-      const empty = document.createElement("div");
-      empty.textContent = "ELENCO PILOTI IN ATTESA DI DEFINIZIONE";
-      empty.style.cssText =
-        "padding:40px 12px;text-align:center;" +
-        "font-weight:800;letter-spacing:1px;color:#d8b4fe;";
-
-      viewer.appendChild(empty);
-    }
+    viewer.appendChild(img);
   }
 
-  Object.keys(unionSuperfinals).forEach(function(league) {
-        const button = document.createElement("button");
+  leagues.forEach(function(league) {
+    const button = document.createElement("button");
     button.type = "button";
     button.className = "tab-btn saved preloaded";
-    button.dataset.league = league;
     button.textContent = league;
 
     button.style.cssText =
@@ -10005,8 +9904,6 @@ function renderUnionSuperfinals() {
 
     tabsContainer.appendChild(button);
   });
-
-  showSuperfinalsLeague("STAR");
 }
 
 // UNION FINALI - Visualizzazione dei 14 finalisti per lega
